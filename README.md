@@ -234,3 +234,8 @@ A lista completa, com prioridade e esforço, está em [docs/ANALISE.md](docs/ANA
 - A área de testes de layout × Figma (`layout`) espera o `dados/layout.json` gerado por uma suíte própria. Ela fica desligada até existir.
 - A área de automação mostra a última execução convertida. Rodar os testes pelo painel exige um executor local, que não faz parte do kit.
 - O texto da skill de escrita de tarefas está no `template.html` (procure por `tfSkillFonte`). Adapte ao seu time.
+
+## Versões e licença
+
+- **Versões:** cada versão estável vira uma Release no GitHub, com o que mudou descrito no [CHANGELOG.md](CHANGELOG.md). Para usar uma versão testada, baixe a última Release ou rode `git checkout v1.0.0`.
+- **Licença [MIT](LICENSE):** você pode usar, copiar, modificar e distribuir o kit, inclusive em uso comercial, desde que mantenha o aviso de autoria. O kit é oferecido sem garantia.
