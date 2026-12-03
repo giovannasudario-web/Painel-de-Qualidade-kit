@@ -1,0 +1,45 @@
+{
+ "_leia": "Exemplo ficticio. Copie para a raiz do kit (ou rode py iniciar.py) e troque pelos dados do seu time. Campos explicados no README, secao 'O painel.config.json'.",
+ "titulo": "Painel de Qualidade · Exemplo",
+ "organizacao": "Empresa Exemplo",
+ "jira": {
+  "site": "exemplo.atlassian.net",
+  "tipos": {
+   "historia": ["Story", "História"],
+   "bug": ["Bug"]
+  }
+ },
+ "qase": { "ativo": true },
+ "github": { "org": "https://github.com/empresa-exemplo" },
+ "login": {
+  "dominio": "exemplo.com.br",
+  "qa": ["qa@exemplo.com.br"]
+ },
+ "projetos": [
+  {
+   "chave": "LOJA",
+   "nome": "Loja Online",
+   "descricao": "Site de vendas",
+   "slug": "loja",
+   "qase": "LOJA",
+   "modulos": ["sprint", "automacao"]
+  },
+  {
+   "chave": "APP",
+   "nome": "App de Entregas",
+   "descricao": "Aplicativo do entregador",
+   "slug": "app",
+   "qase": false,
+   "modulos": ["versoes"]
+  }
+ ],
+ "areas": {
+  "tarefas": true,
+  "manual": false,
+  "codereview": false
+ },
+ "automacao": {
+  "grupo": "Site da loja",
+  "perfis": ["Cliente", "Administrador"]
+ }
+}

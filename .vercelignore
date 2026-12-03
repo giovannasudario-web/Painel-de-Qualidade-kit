@@ -1,0 +1,9 @@
+# A Vercel serve SO o painel. Tudo o mais fica de fora: dados brutos, configuracao e
+# scripts de montagem nao vao para a internet. Exclui tudo e reabre so o necessario.
+*
+!painel-qualidade.html
+!vercel.json
+!manual-qualidade.html
+!proxy.js
+!package.json
+!package-lock.json

@@ -1,0 +1,16 @@
+# Dados do seu time: nomes de pessoas, historias e bugs em aberto. Nunca no repositorio do kit.
+/dados/
+/painel.config.json
+/regras.json
+/repos.json
+painel-qualidade.html
+proxy.js
+manual-qualidade*.html
+manual-qualidade-video-*.mp4
+
+# Gerados
+painel-fonte/chk.js
+__pycache__/
+node_modules/
+.vercel/
+exemplo/entrada/

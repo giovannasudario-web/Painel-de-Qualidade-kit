@@ -1,0 +1,16 @@
+{
+ "_leia": "Decisoes de QA que o painel obedece, por projeto. epicos/historias/porque: itens que nao recebem casos no Qase (saem do indicador de lacunas). limiteDev: quantos dias uteis do fim da sprint sao da QA. versoes: so no projeto com o modulo 'versoes'; item e da v2 quando o epico dele foi criado a partir de 'desde'.",
+ "LOJA": {
+  "epicos": [],
+  "historias": ["LOJA-27"],
+  "porque": { "LOJA-27": "Exportação é validada pelo time de dados, sem caso no Qase." },
+  "limiteDev": { "dias": 2 },
+  "prontoParaTeste": ["Code Review"]
+ },
+ "APP": {
+  "epicos": [],
+  "historias": [],
+  "porque": {},
+  "versoes": { "desde": "2026-11-13", "nome": "App 2.0", "v1": [], "v2": [] }
+ }
+}

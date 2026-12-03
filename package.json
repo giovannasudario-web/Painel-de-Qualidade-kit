@@ -1,0 +1,10 @@
+{
+  "name": "painel-qualidade",
+  "private": true,
+  "type": "module",
+  "description": "Publicacao do painel de qualidade na Vercel, com login restrito ao dominio configurado (proxy.js).",
+  "dependencies": {
+    "@vercel/blob": "^2.8.2",
+    "@vercel/functions": "3.10.5"
+  }
+}

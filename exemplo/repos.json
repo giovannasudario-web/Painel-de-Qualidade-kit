@@ -1,0 +1,14 @@
+{
+ "_leia": "Esteira de deploy por projeto: os repositorios e as branches que sao ambiente, na ordem (do dev ao cliente). deploy: automatico | manual | nenhum. Projeto sem repos fica com a area de deploy explicando que falta acesso.",
+ "LOJA": {
+  "ambientes": [
+   { "tag": "Homologação", "branch": "develop", "deploy": "automatico", "porque": "Entrar na develop publica em homologação." },
+   { "tag": "Produção", "branch": "main", "deploy": "manual", "porque": "A main sobe quando alguém aprova o release." }
+  ],
+  "repos": [
+   { "nome": "loja-web", "url": "https://github.com/empresa-exemplo/loja-web.git" },
+   { "nome": "loja-api", "url": "https://github.com/empresa-exemplo/loja-api.git" }
+  ]
+ },
+ "APP": { "ambientes": [], "repos": [] }
+}

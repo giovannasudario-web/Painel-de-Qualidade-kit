@@ -1,0 +1,65 @@
+[
+  {
+    "id": "abertura",
+    "texto": "Este é o kit do Painel de Qualidade. Com ele, qualquer QA monta o painel do próprio time, a partir do Jira, do Qase, dos testes automatizados e do Git, sem mexer em uma linha de código.",
+    "arquivo": "audio/abertura.mp3",
+    "duracao": 11.52,
+    "legenda": "Este é o kit do Painel de Qualidade. Com ele, qualquer QA monta o painel do próprio time, a partir do Jira, do Qase, dos testes automatizados e do Git, sem mexer em uma linha de código."
+  },
+  {
+    "id": "ideia",
+    "texto": "O funcionamento é simples. Os coletores buscam os dados de cada fonte e guardam tudo em arquivos na pasta dados. Depois, o build junta esses dados com a configuração do time e gera um único arquivo HTML: o painel.",
+    "arquivo": "audio/ideia.mp3",
+    "duracao": 13.992,
+    "legenda": "O funcionamento é simples. Os coletores buscam os dados de cada fonte e guardam tudo em arquivos na pasta dados. Depois, o build junta esses dados com a configuração do time e gera um único arquivo HTML: o painel."
+  },
+  {
+    "id": "config",
+    "texto": "Tudo o que é do seu time fica no painel ponto config ponto json: o site do Jira, os projetos, e quais módulos cada projeto liga, como o cartão da sprint, a automação ou o seletor de versões.",
+    "arquivo": "audio/config.mp3",
+    "duracao": 12.096,
+    "legenda": "Tudo o que é do seu time fica no painel.config.json: o site do Jira, os projetos, e quais módulos cada projeto liga, como o cartão da sprint, a automação ou o seletor de versões."
+  },
+  {
+    "id": "comandos",
+    "texto": "Para começar, são três comandos. O iniciar faz algumas perguntas e grava a configuração. O atualizar coleta as fontes e monta o painel. E o publicar coloca o painel no ar, com login pelo Google, só para o domínio da sua empresa.",
+    "arquivo": "audio/comandos.mp3",
+    "duracao": 14.352,
+    "legenda": "Para começar, são três comandos. O iniciar faz algumas perguntas e grava a configuração. O atualizar coleta as fontes e monta o painel. E o publicar coloca o painel no ar, com login pelo Google, só para o domínio da sua empresa."
+  },
+  {
+    "id": "visao",
+    "texto": "O resultado é este painel. Na visão geral ficam os indicadores do Jira e o cartão da sprint ativa, com o prazo do desenvolvimento, os itens prontos para teste e o pair testing de cada história.",
+    "arquivo": "audio/visao.mp3",
+    "duracao": 12.072,
+    "legenda": "O resultado é este painel. Na visão geral ficam os indicadores do Jira e o cartão da sprint ativa, com o prazo do desenvolvimento, os itens prontos para teste e o pair testing de cada história."
+  },
+  {
+    "id": "qase",
+    "texto": "Se o time usa o Qase, entram a cobertura por épico, as execuções e as histórias que ainda não têm casos de teste.",
+    "arquivo": "audio/qase.mp3",
+    "duracao": 7.296,
+    "legenda": "Se o time usa o Qase, entram a cobertura por épico, as execuções e as histórias que ainda não têm casos de teste."
+  },
+  {
+    "id": "automacao",
+    "texto": "Para a automação, basta rodar o Playwright com o relatório em JSON. Cada teste marcado com a chave do Jira e o critério de aceite vira cobertura por tarefa, e as falhas com o mesmo erro são agrupadas em um problema só.",
+    "arquivo": "audio/automacao.mp3",
+    "duracao": 12.888,
+    "legenda": "Para a automação, basta rodar o Playwright com o relatório em JSON. Cada teste marcado com a chave do Jira e o critério de aceite vira cobertura por tarefa, e as falhas com o mesmo erro são agrupadas em um problema só."
+  },
+  {
+    "id": "adapta",
+    "texto": "O painel se adapta a cada projeto. Um projeto sem Qase ou sem automação simplesmente não mostra essas áreas. E funciona com o Jira em português ou em inglês.",
+    "arquivo": "audio/adapta.mp3",
+    "duracao": 10.32,
+    "legenda": "O painel se adapta a cada projeto. Um projeto sem Qase ou sem automação simplesmente não mostra essas áreas. E funciona com o Jira em português ou em inglês."
+  },
+  {
+    "id": "fechamento",
+    "texto": "Configure uma vez, atualize com um comando e acompanhe a qualidade do seu time, do critério de aceite à produção. O passo a passo completo está no README do kit.",
+    "arquivo": "audio/fechamento.mp3",
+    "duracao": 10.176,
+    "legenda": "Configure uma vez, atualize com um comando e acompanhe a qualidade do seu time, do critério de aceite à produção. O passo a passo completo está no README do kit."
+  }
+]

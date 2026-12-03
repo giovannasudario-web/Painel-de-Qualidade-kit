@@ -1,0 +1,6 @@
+# Finais de linha em LF no repositório e na cópia de trabalho: SKILL.md com CRLF quebra o
+# frontmatter das skills, e scripts .sh com CRLF não rodam no macOS/Linux.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.mp4 binary
+*.png binary
