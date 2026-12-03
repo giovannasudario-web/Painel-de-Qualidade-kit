@@ -17,3 +17,6 @@ exemplo/entrada/
 
 # Tokens locais (gravados pelo iniciar.py)
 .env
+
+# Vídeos ficam anexados à Release, nunca no repositório (o clone precisa ser leve)
+*.mp4

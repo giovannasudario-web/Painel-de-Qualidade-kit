@@ -25,5 +25,5 @@ Primeira versão do kit do Painel de Qualidade: qualquer time de QA monta o pró
 
 **Junto com o kit**
 - Skills do Claude Code: escrita de tarefas do Jira, code review e descrição de PR (`skills/`).
-- Vídeo explicativo de 2 minutos (`docs/kit-painel-qualidade.mp4`).
+- Vídeo explicativo de 2 minutos, anexado à Release (fora do repositório, para o clone ficar leve).
 - O que já está pronto e o que falta (`docs/ANALISE.md`).

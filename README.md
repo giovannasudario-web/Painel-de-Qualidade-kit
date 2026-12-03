@@ -8,9 +8,9 @@ Tudo o que é do seu time fica em três arquivos JSON na raiz do kit. O código 
 
 <!-- PLAYER: o vídeo enviado pelo editor do GitHub (arrastar o .mp4 aqui) aparece com player nesta linha. -->
 
-[![Prévia do vídeo: abertura, diagrama de como funciona e a Visão geral do painel. Clique para assistir ao vídeo completo.](docs/video-previa.gif)](docs/kit-painel-qualidade.mp4)
+[![Prévia do vídeo: abertura, diagrama de como funciona e a Visão geral do painel. Clique para assistir ao vídeo completo.](docs/video-previa.gif)](https://github.com/giovannasudario-web/Painel-de-Qualidade-kit/releases/download/v1.0.0/kit-painel-qualidade.mp4)
 
-**[▶ Assistir ao vídeo completo, com narração (2min03)](docs/kit-painel-qualidade.mp4)**
+**[▶ Assistir ao vídeo completo, com narração (2min03)](https://github.com/giovannasudario-web/Painel-de-Qualidade-kit/releases/download/v1.0.0/kit-painel-qualidade.mp4)**
 
 ## Primeiros passos: ligue o painel às ferramentas do seu time
 
@@ -219,7 +219,7 @@ painel-fonte/
   proxy.base.js       login (Google) e rotas da publicação; o build gera o proxy.js
 exemplo/              configuração e dados fictícios; gerar_exemplo.py refaz tudo
 skills/               skills do Claude Code (escrita de tarefas, code review, descrição de PR)
-docs/                 vídeo explicativo e a análise do que falta
+docs/                 análise do que falta e a prévia do vídeo (o vídeo fica anexado à Release)
 video/                fonte do vídeo (Remotion): captura.cjs → narracao.mjs → npm run render
 dados/                o que os coletores gravam (fora do Git)
 ```
