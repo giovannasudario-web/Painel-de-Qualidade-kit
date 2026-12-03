@@ -4,8 +4,15 @@ Painel de QA montado a partir do **Jira**, com **Qase**, **testes automatizados 
 
 Tudo o que é do seu time fica em três arquivos JSON na raiz do kit. O código não precisa ser mexido.
 
+## Vídeo: como funciona, em 2 minutos
+
+<!-- PLAYER: o vídeo enviado pelo editor do GitHub (arrastar o .mp4 aqui) aparece com player nesta linha. -->
+
+[![Prévia do vídeo: abertura, diagrama de como funciona e a Visão geral do painel. Clique para assistir ao vídeo completo.](docs/video-previa.gif)](docs/kit-painel-qualidade.mp4)
+
+**[▶ Assistir ao vídeo completo, com narração (1min56)](docs/kit-painel-qualidade.mp4)**
+
 **Antes de começar:**
-- **Vídeo de 2 minutos explicando o kit:** [docs/kit-painel-qualidade.mp4](docs/kit-painel-qualidade.mp4)
 - **Skills do Claude Code** para escrever tarefas do Jira, fazer code review e escrever a descrição do PR: [skills/](skills/README.md). Elas funcionam sem o painel.
 - **O que já está pronto e o que falta:** [docs/ANALISE.md](docs/ANALISE.md)
 
