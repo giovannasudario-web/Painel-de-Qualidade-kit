@@ -107,6 +107,9 @@ for marca_, valor in trocas:
         sys.exit(f'{marca_} nao esta no template: ele mudou?')
     t = t.replace(marca_, valor, 1)
     assert marca_ not in t, f'{marca_} aparece mais de uma vez no template'
+# Marca de origem: o verificar.py avisa quando o painel montado ainda é o de exemplo.
+ORIGEM = 'exemplo' if '--exemplo' in sys.argv else 'time'
+t = t.replace('<meta charset="utf-8">', f'<meta charset="utf-8">\n<meta name="painel-origem" content="{ORIGEM}">', 1)
 open(SAIDA, 'w', encoding='utf-8').write(t)
 
 # proxy.js: a parte da configuracao que o login e o botao "Atualizar o Jira" precisam.
