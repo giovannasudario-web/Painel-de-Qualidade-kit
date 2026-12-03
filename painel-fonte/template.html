@@ -1636,13 +1636,13 @@ function sprintsDo(){
 const naJanela = (f,s) => !!f&&f>=s.i&&f<=s.f;
 /* Tela vazia sem explicação parece erro. Numa versão nova, que começou agora, não há sprint
    nem entrega — e é isso que os cartões dizem, em vez de "nenhum item no recorte". */
-const naia2 = () => temVersao(S.proj)&&S.ver==='v2';
+const versaoNova = () => temVersao(S.proj)&&S.ver==='v2';
 /* Nome da versão nova nos textos: versoes.nome do regras.json (ex.: "App 2.0"); sem ele, "<projeto> v2". */
 const NOVA = () => (VERS&&VERS.nome)||((PROJ[S.proj]?.name||'')+' v2');
-const txtSemSprint = () => naia2()
+const txtSemSprint = () => versaoNova()
   ?`${NOVA()} começou em ${brDate(VERS.desde)} e ainda não teve sprint. O histórico anterior aparece ao trocar a versão no topo da página.`
   :'Nenhuma sprint registrada neste recorte.';
-const txtSemConcluido = () => naia2()
+const txtSemConcluido = () => versaoNova()
   ?`Nada foi entregue em ${NOVA()} ainda, que começou em ${brDate(VERS.desde)}.`
   :'Nenhum item concluído neste recorte.';
 const vazaoDe = (its,s) => its.filter(i=>naJanela(fimDe(i),s)).length;
@@ -1848,7 +1848,7 @@ function renderBugs(){
   if(!bugs.length){
     desc.textContent='Pela data de criação e pela de conclusão · não segue os filtros';
     nota.textContent='';
-    box.innerHTML=`<div class="empty">${esc(naia2()?`Nenhum bug registrado em ${NOVA()} ainda, que começou em ${brDate(VERS.desde)}.`:'Nenhum bug registrado neste recorte.')}</div>`;
+    box.innerHTML=`<div class="empty">${esc(versaoNova()?`Nenhum bug registrado em ${NOVA()} ainda, que começou em ${brDate(VERS.desde)}.`:'Nenhum bug registrado neste recorte.')}</div>`;
     return;
   }
   const inicio=seg2(bugs.reduce((m,i)=>i.c<m?i.c:m,bugs[0].c));
@@ -1968,7 +1968,7 @@ function renderAtencao(){
   }
   /* Versão recém-começada: sem nada entregue, os indicadores zerados parecem erro */
   const desde=(REGRAS.KL?.versoes||{}).desde;
-  if(naia2()&&desde&&F.length&&!F.some(i=>i.sc==='done'))blocos.push(`<div class="at-b at-info"><span class="at-n">${fmt(F.length)}</span><div class="at-t"><b>itens em ${esc(NOVA())}, que começou em ${brDate(desde)}</b>`
+  if(versaoNova()&&desde&&F.length&&!F.some(i=>i.sc==='done'))blocos.push(`<div class="at-b at-info"><span class="at-n">${fmt(F.length)}</span><div class="at-t"><b>itens em ${esc(NOVA())}, que começou em ${brDate(desde)}</b>`
     +`<span>Nenhum foi entregue ainda, por isso o Concluído está em 0% e o Tempo de entrega ainda não tem valor. Os indicadores enchem conforme as entregas.</span></div></div>`);
   card.hidden=!blocos.length;
   card.innerHTML=blocos.length?`<div class="card-head"><div class="tit"><h2 id="atencaoTit">Pedem atenção</h2><button type="button" class="ajuda" data-ajuda="ajAtencao" aria-controls="ajAtencao" aria-expanded="false" aria-label="Como é feita a contagem" title="Como é feita a contagem">i</button><p class="desc">${pair&&(pair.hoje.length||pair.atrasados.length)?'Pair testing da sprint ativa e itens abertos do projeto':'Calculado dos itens abertos do projeto'} · não segue os filtros</p><div class="ajuda-c" id="ajAtencao" hidden><b>Como é feita a contagem</b><ul><li>Mede os <b>itens abertos do projeto</b> — tudo que não está concluído, sem épicos e subtarefas. Não segue os filtros da tela.</li><li><b>Sem responsável:</b> item aberto com o campo de responsável vazio no Jira.</li><li><b>Parada há N dias:</b> o item <b>em andamento</b> há mais tempo, contado da criação até a data da foto. Só aparece acima de 60 dias.</li><li><b>Pair testing:</b> segue a <b>sprint ativa</b>, não o projeto inteiro: item pronto, dentro do pacote, sem registro de feito. A data prevista é o dia útil seguinte ao item ficar pronto.</li></ul></div></div></div><div class="at-grid">${blocos.join('')}</div>`:'';
@@ -2748,12 +2748,12 @@ function layPadroes(ts){
 }
 function renderLayout(){
   if(!$('layConteudo')) return;
-  const bbbi=mod('layout'), L=LAYOUT_SNAP||{};
-  $('layVazio').hidden=bbbi; $('layConteudo').hidden=!bbbi;
+  const ligado=mod('layout'), L=LAYOUT_SNAP||{};
+  $('layVazio').hidden=ligado; $('layConteudo').hidden=!ligado;
   const {ts,dv}=layComMarcas(L);
   const abertas=dv.filter(d=>d.situacao==='aberta');
-  $('navLayDiv').textContent=bbbi&&abertas.length?abertas.length:'';
-  if(!bbbi) return;
+  $('navLayDiv').textContent=ligado&&abertas.length?abertas.length:'';
+  if(!ligado) return;
   /* falso positivo conta como igual: não há diferença real na tela */
   const semDif=i=>i.status==='igual'||i.status==='falso-positivo';
   const itens=ts.flatMap(t=>t.estilos?.itens||[]), itOk=itens.filter(semDif).length;
@@ -2856,15 +2856,15 @@ document.addEventListener('click',e=>{
 });
 function renderAuto(){
   if(!$('autoConteudo')) return;
-  const bbbi = mod('automacao');
+  const ligado = mod('automacao');
   $('autoExec').hidden = !LOCAL;
-  $('autoVazio').hidden = bbbi; $('autoConteudo').hidden = !bbbi;
+  $('autoVazio').hidden = ligado; $('autoConteudo').hidden = !ligado;
   const ts = autoTestes(); const c = contar(ts);
   /* o item principal mostra os problemas distintos, o mesmo número da área: 66 testes
      falhando com o mesmo erro em vários perfis são 30 problemas, não 66 */
-  $('navAuto').textContent = bbbi ? (problemas(ts).length||'') : '';
+  $('navAuto').textContent = ligado ? (problemas(ts).length||'') : '';
   $('navAutoExec').textContent = rodando()?'…':'';
-  if(!bbbi) return;
+  if(!ligado) return;
   /* so os testes que ja rodaram contam como caso coberto: um teste escrito e ainda sem resultado nao cobre nada */
   const casos = new Set(ts.filter(t=>t.status!=='aguardando').flatMap(t=>t.qase)).size;
   const casosAguardando = new Set(ts.filter(t=>t.status==='aguardando').flatMap(t=>t.qase)).size;
@@ -3471,7 +3471,7 @@ async function marcarPair(k,botao){
   }
 }
 function avisar(txt){const a=$('aviso');a.textContent='';setTimeout(()=>{a.textContent=txt},60)}
-/* endereço: #caramelandia/qase — o botão Voltar do navegador funciona e o link abre na mesma área */
+/* endereço: #<slug>/qase — o botão Voltar do navegador funciona e o link abre na mesma área */
 /* #slug/area; no projeto com versoes, #slug-v1|v2|tudo/area abre direto na versao */
 function lerHash(){const [p,v]=(location.hash||'').slice(1).split('/');let proj=null,ver=null;
   for(const [k,x] of Object.entries(PROJ)){const m=new RegExp('^'+x.slug+'(?:-(v1|v2|tudo))?$').exec(p||'');if(m){proj=k;ver=temVersao(k)&&m[1]||null;break}}
