@@ -1394,7 +1394,8 @@ function sprintAtiva(){
 }
 const nomeEscopo=()=>PROJ[S.proj].name+(S.ver?' '+S.ver:'');
 function pairDaSprint(){
-  if(!mod('sprint'))return null;
+  /* pair testing é um módulo à parte ("pair"): só existe junto do cartão da sprint */
+  if(!mod('sprint')||!mod('pair'))return null;
   const at=sprintAtiva();
   if(!at)return null;
   const id=+at[0], hoje=SNAPSHOT;
@@ -1527,8 +1528,8 @@ function renderSprint(){
       :semRitmo?`Faltam <b>${faltam.length}</b> itens até ${diaSem(limite)}. Ainda não há sprint fechada em ${esc(nomeEscopo())} para estimar quantos o time entrega no tempo que resta.`
       :`Faltam <b>${faltam.length}</b> itens até ${diaSem(limite)}. No ritmo das últimas sprints, o time entrega cerca de <b>${prev}</b> em ${resta} dias úteis${conclusao}`}</p>
     ${atrasoHTML}
-    <details class="sp-pair" data-sp="pair" id="spPair"${SP_ABERTO.has('pair')?' open':''}><summary><b>Pair testing</b>${(()=>{const p=pairDaSprint();if(!p)return '';const n=p.hoje.length+p.atrasados.length;
-      return n?` · <span class="pill p-info sp-hoje">${p.atrasados.length?`${p.atrasados.length} atrasado${p.atrasados.length>1?'s':''}${p.hoje.length?` e ${p.hoje.length} para hoje`:''}`:`${p.hoje.length} para hoje`}</span>`:''})()} · <b class="sp-feito">${valem.filter(i=>PAIR[i.k]).length}</b> de ${valem.length} do pacote feitos${deFora.length?` · ${deFora.length} fora do pacote`:''} · sugestão: no dia útil seguinte a cada item ficar pronto${PAIR_EDITAVEL?'':' · marque pelo painel publicado'}</summary><div class="list">${linhas}</div></details>`;
+    ${mod('pair')?`<details class="sp-pair" data-sp="pair" id="spPair"${SP_ABERTO.has('pair')?' open':''}><summary><b>Pair testing</b>${(()=>{const p=pairDaSprint();if(!p)return '';const n=p.hoje.length+p.atrasados.length;
+      return n?` · <span class="pill p-info sp-hoje">${p.atrasados.length?`${p.atrasados.length} atrasado${p.atrasados.length>1?'s':''}${p.hoje.length?` e ${p.hoje.length} para hoje`:''}`:`${p.hoje.length} para hoje`}</span>`:''})()} · <b class="sp-feito">${valem.filter(i=>PAIR[i.k]).length}</b> de ${valem.length} do pacote feitos${deFora.length?` · ${deFora.length} fora do pacote`:''} · sugestão: no dia útil seguinte a cada item ficar pronto${PAIR_EDITAVEL?'':' · marque pelo painel publicado'}</summary><div class="list">${linhas}</div></details>`:''}`;
 }
 
 /* indicador: rótulo, um número e uma frase (barra opcional) — nada além disso */
@@ -1971,7 +1972,7 @@ function renderAtencao(){
   if(versaoNova()&&desde&&F.length&&!F.some(i=>i.sc==='done'))blocos.push(`<div class="at-b at-info"><span class="at-n">${fmt(F.length)}</span><div class="at-t"><b>itens em ${esc(NOVA())}, que começou em ${brDate(desde)}</b>`
     +`<span>Nenhum foi entregue ainda, por isso o Concluído está em 0% e o Tempo de entrega ainda não tem valor. Os indicadores enchem conforme as entregas.</span></div></div>`);
   card.hidden=!blocos.length;
-  card.innerHTML=blocos.length?`<div class="card-head"><div class="tit"><h2 id="atencaoTit">Pedem atenção</h2><button type="button" class="ajuda" data-ajuda="ajAtencao" aria-controls="ajAtencao" aria-expanded="false" aria-label="Como é feita a contagem" title="Como é feita a contagem">i</button><p class="desc">${pair&&(pair.hoje.length||pair.atrasados.length)?'Pair testing da sprint ativa e itens abertos do projeto':'Calculado dos itens abertos do projeto'} · não segue os filtros</p><div class="ajuda-c" id="ajAtencao" hidden><b>Como é feita a contagem</b><ul><li>Mede os <b>itens abertos do projeto</b> — tudo que não está concluído, sem épicos e subtarefas. Não segue os filtros da tela.</li><li><b>Sem responsável:</b> item aberto com o campo de responsável vazio no Jira.</li><li><b>Parada há N dias:</b> o item <b>em andamento</b> há mais tempo, contado da criação até a data da foto. Só aparece acima de 60 dias.</li><li><b>Pair testing:</b> segue a <b>sprint ativa</b>, não o projeto inteiro: item pronto, dentro do pacote, sem registro de feito. A data prevista é o dia útil seguinte ao item ficar pronto.</li></ul></div></div></div><div class="at-grid">${blocos.join('')}</div>`:'';
+  card.innerHTML=blocos.length?`<div class="card-head"><div class="tit"><h2 id="atencaoTit">Pedem atenção</h2><button type="button" class="ajuda" data-ajuda="ajAtencao" aria-controls="ajAtencao" aria-expanded="false" aria-label="Como é feita a contagem" title="Como é feita a contagem">i</button><p class="desc">${pair&&(pair.hoje.length||pair.atrasados.length)?'Pair testing da sprint ativa e itens abertos do projeto':'Calculado dos itens abertos do projeto'} · não segue os filtros</p><div class="ajuda-c" id="ajAtencao" hidden><b>Como é feita a contagem</b><ul><li>Mede os <b>itens abertos do projeto</b> — tudo que não está concluído, sem épicos e subtarefas. Não segue os filtros da tela.</li><li><b>Sem responsável:</b> item aberto com o campo de responsável vazio no Jira.</li><li><b>Parada há N dias:</b> o item <b>em andamento</b> há mais tempo, contado da criação até a data da foto. Só aparece acima de 60 dias.</li>${mod('pair')?'<li><b>Pair testing:</b> segue a <b>sprint ativa</b>, não o projeto inteiro: item pronto, dentro do pacote, sem registro de feito. A data prevista é o dia útil seguinte ao item ficar pronto.</li>':''}</ul></div></div></div><div class="at-grid">${blocos.join('')}</div>`:'';
 }
 
 /* ---------- epics / assignees / bug priority ---------- */

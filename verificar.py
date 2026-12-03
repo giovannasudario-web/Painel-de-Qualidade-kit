@@ -86,6 +86,21 @@ def main():
                 except Exception as e:
                     linha('x', f'sem conexão com o Qase ({e})', 'confira a internet')
 
+    secao('Fluxo do time')
+    regras = C.ler_json(os.path.join(C.RAIZ, 'regras.json'), {})
+    for p in projetos:
+        mods, r = p.get('modulos', []), regras.get(p['chave']) or {}
+        if 'sprint' not in mods:
+            linha('off', f'{p["chave"]}: sem cartão da sprint e sem pair testing')
+            continue
+        extra = []
+        if (r.get('limiteDev') or {}).get('dias'):
+            extra.append(f'{r["limiteDev"]["dias"]} dia(s) úteis da QA no fim da sprint')
+        if r.get('prontoParaTeste'):
+            extra.append('pronto também em: ' + ', '.join(r['prontoParaTeste']))
+        linha('ok', f'{p["chave"]}: cartão da sprint · pair testing {"ligado" if "pair" in mods else "desligado"}'
+              + (' · ' + ' · '.join(extra) if extra else ''))
+
     secao('Git (análise de deploy)')
     repos = C.ler_json(os.path.join(C.RAIZ, 'repos.json'), {})
     com_repo = {k: v for k, v in repos.items() if not k.startswith('_') and (v or {}).get('repos')}

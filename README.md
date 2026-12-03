@@ -44,17 +44,22 @@ Abra o `painel-qualidade.html` no navegador. Ele mostra dois projetos fictícios
 py iniciar.py
 ```
 
-São cinco passos, e cada um testa o acesso antes de seguir:
+São seis passos. O Jira e o Qase vêm primeiro, e cada passo que fala com uma ferramenta testa o acesso antes de seguir:
 
 1. **Jira:** valida o token, lista os projetos que a sua conta enxerga e pergunta quais entram no painel.
 2. **Qase:** valida o token, lista os projetos e liga cada um ao projeto do Jira.
-3. **Git:** confere se você tem acesso aos repositórios e se as branches de ambiente existem.
-4. **Automação:** diz em quais projetos há Playwright e quais são os perfis.
-5. **Publicação:** pede o domínio do login e os e-mails da QA.
+3. **Fluxo do time:** pergunta, por projeto:
+   - se o time trabalha com sprints (liga o cartão da sprint);
+   - **se faz ou não pair testing**;
+   - quantos dias do fim da sprint são da QA;
+   - quais status do Jira já contam como "pronto para teste".
+4. **Git:** confere se você tem acesso aos repositórios e se as branches de ambiente existem.
+5. **Automação:** pergunta em quais projetos há Playwright e quais são os perfis.
+6. **Publicação:** pede o domínio do login e os e-mails da QA.
 
 No fim, ele grava a configuração e oferece guardar os tokens num arquivo `.env`, que fica só na sua máquina e está no `.gitignore`. Depois, oferece já fazer a primeira coleta.
 
-Para refazer só uma parte: `py iniciar.py --so jira` (ou `qase`, `git`, `automacao`, `publicacao`).
+Para refazer só uma parte: `py iniciar.py --so jira` (ou `qase`, `fluxo`, `git`, `automacao`, `publicacao`).
 
 ### 4. Confira e atualize
 
@@ -82,7 +87,8 @@ O `atualizar.py` é o comando do dia a dia. Para pôr o painel no ar com login, 
 | Área | Fonte | Liga como |
 |---|---|---|
 | Visão geral, Itens, Fluxo de entrega | Jira | sempre |
-| Cartão da sprint (prazo do dev, pair testing) | Jira | módulo `sprint` no projeto |
+| Cartão da sprint (prazo do dev, prontos para teste, previsão) | Jira | módulo `sprint` no projeto |
+| Pair testing (pacote da sprint, data sugerida para cada história) | Jira | módulo `pair` no projeto, junto com o `sprint` |
 | Testes no Qase (cobertura, lacunas, execuções) | Qase | `qase.ativo` e `qase` no projeto |
 | Testes automatizados (blocos, problemas, cobertura por AC) | relatório do Playwright | módulo `automacao` no projeto |
 | Seletor de versão v1 × v2 | Jira + `regras.json` | módulo `versoes` no projeto |
@@ -119,7 +125,7 @@ O `iniciar.py` cria este arquivo. Há um exemplo completo em `exemplo/painel.con
       "descricao": "Site do cliente",
       "slug": "portal",                        // endereço: painel.html#portal/qase
       "qase": "ABC",                           // código no Qase; false = projeto sem Qase
-      "modulos": ["sprint", "automacao"]       // sprint | automacao | versoes | layout
+      "modulos": ["sprint", "pair", "automacao"]  // sprint | pair | automacao | versoes | layout
     }
   ],
   "areas": { "tarefas": true, "manual": false, "codereview": false },

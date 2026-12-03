@@ -22,7 +22,7 @@
    "descricao": "Site de vendas",
    "slug": "loja",
    "qase": "LOJA",
-   "modulos": ["sprint", "automacao"]
+   "modulos": ["sprint", "pair", "automacao"]
   },
   {
    "chave": "APP",

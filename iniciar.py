@@ -1,13 +1,13 @@
 """Configuração guiada: liga o painel ao SEU Jira, Qase, Git e testes, testando cada acesso.
 
-    py iniciar.py              # passo a passo completo (Jira, Qase, Git, automação, publicação)
-    py iniciar.py --so qase    # refaz só uma parte: jira | qase | git | automacao | publicacao
+    py iniciar.py              # passo a passo: Jira, Qase, fluxo do time, Git, automação, publicação
+    py iniciar.py --so qase    # refaz só uma parte: jira | qase | fluxo | git | automacao | publicacao
     py iniciar.py --sem-rede   # não testa os acessos (útil sem internet)
 
 Grava:
     painel.config.json   projetos, módulos, Qase, login
     repos.json           esteira de deploy (repositórios e branches de ambiente)
-    regras.json          decisões de QA por projeto (começa vazio)
+    regras.json          decisões de QA por projeto (status de pronto, dias da QA na sprint)
     .env                 tokens do Jira e do Qase, só se você autorizar; fica fora do Git
 
 As credenciais vão apenas para o Jira, o Qase e o Git que você informar.
@@ -21,7 +21,7 @@ import config as C  # noqa: E402  (carrega o .env, se existir)
 CONFIG = os.path.join(RAIZ, 'painel.config.json')
 REPOS = os.path.join(RAIZ, 'repos.json')
 REGRAS = os.path.join(RAIZ, 'regras.json')
-SECOES = ['jira', 'qase', 'git', 'automacao', 'publicacao']
+SECOES = ['jira', 'qase', 'fluxo', 'git', 'automacao', 'publicacao']
 sys.stdout.reconfigure(encoding='utf-8')
 ARGS = sys.argv[1:]
 SEM_REDE = '--sem-rede' in ARGS
@@ -131,10 +131,7 @@ def passo_jira(cfg, env):
         p['nome'] = pergunta('     Nome curto no painel', p.get('nome') or visiveis.get(k, k))
         p['descricao'] = pergunta('     Descrição (opcional)', p.get('descricao', ''))
         p['slug'] = p.get('slug') or re.sub(r'[^a-z0-9]+', '-', p['nome'].lower()).strip('-') or k.lower()
-        mods = [m for m in p.get('modulos', []) if m != 'sprint']
-        if sim('     Mostrar o cartão da sprint ativa (prazo do dev, prontos para teste, pair testing)?', 'sprint' in p.get('modulos', ['sprint'])):
-            mods.insert(0, 'sprint')
-        p['modulos'] = mods
+        p.setdefault('modulos', ['sprint'])  # projeto novo começa com o cartão da sprint; o passo do fluxo confirma
         projetos.append(p)
     cfg['projetos'] = projetos
 
@@ -172,13 +169,41 @@ def passo_qase(cfg, env):
         p['qase'] = c or False
 
 
+def passo_fluxo(cfg, env, regras):
+    titulo(3, 'Fluxo do time', 'Como o time trabalha na sprint. Isso liga o cartão da sprint ativa e o pair testing.')
+    for p in cfg['projetos']:
+        k, mods = p['chave'], [m for m in p.get('modulos', []) if m not in ('sprint', 'pair')]
+        r = regras.setdefault(k, {'epicos': [], 'historias': [], 'porque': {}})
+        print(f'\n  -- {k} ({p["nome"]})')
+        if sim('     O time trabalha com sprints no Jira? (mostra o cartão da sprint: prazo do dev, prontos para teste, previsão)',
+               'sprint' in p.get('modulos', ['sprint'])):
+            mods.append('sprint')
+            if sim('     O time faz pair testing? (QA e dev testam juntos cada história no dia útil seguinte a ela ficar pronta)',
+                   'pair' in p.get('modulos', [])):
+                mods.append('pair')
+            dias = pergunta('     Quantos dias úteis do fim da sprint são só da QA? (0 = o dev vai até o último dia)',
+                            str((r.get('limiteDev') or {}).get('dias', 0)))
+            if dias.isdigit() and int(dias) > 0:
+                r['limiteDev'] = {**(r.get('limiteDev') or {}), 'dias': int(dias)}
+            else:
+                r.pop('limiteDev', None)
+            prontos = pergunta('     Status do Jira que já contam como pronto para teste, além de Concluído (ex.: Em Teste; vazio = nenhum)',
+                               ', '.join(r.get('prontoParaTeste', [])))
+            r['prontoParaTeste'] = [s.strip() for s in prontos.split(',') if s.strip()]
+            if not r['prontoParaTeste']:
+                r.pop('prontoParaTeste')
+        else:
+            info('sem sprint: o cartão da sprint e o pair testing ficam desligados neste projeto')
+        p['modulos'] = mods
+
+
 NOME_AMB = {'develop': 'Desenvolvimento', 'development': 'Desenvolvimento', 'dev': 'Desenvolvimento',
             'stage': 'Homologação', 'staging': 'Homologação', 'homolog': 'Homologação', 'homologacao': 'Homologação',
             'qa': 'QA', 'main': 'Produção', 'master': 'Produção', 'production': 'Produção', 'prod': 'Produção'}
 
 
 def passo_git(cfg, env, repos):
-    titulo(3, 'Git: esteira de deploy (opcional)', 'Mostra em qual ambiente está o código de cada tarefa, pela chave do Jira\n'
+    titulo(4, 'Git: esteira de deploy (opcional)', 'Mostra em qual ambiente está o código de cada tarefa, pela chave do Jira\n'
            'nos commits e nos nomes de branch. Usa o Git e as credenciais que já estão na sua máquina.')
     if not sim('Ligar a análise de deploy?', any((repos.get(p['chave']) or {}).get('repos') for p in cfg['projetos'])):
         for p in cfg['projetos']:
@@ -223,7 +248,7 @@ def passo_git(cfg, env, repos):
 
 
 def passo_automacao(cfg, env):
-    titulo(4, 'Testes automatizados (opcional)', 'Lê o relatório JSON do Playwright: blocos de teste, problemas agrupados\n'
+    titulo(5, 'Testes automatizados (opcional)', 'Lê o relatório JSON do Playwright: blocos de teste, problemas agrupados\n'
            'e cobertura por critério de aceite do Jira.')
     usa = False
     for p in cfg['projetos']:
@@ -242,7 +267,7 @@ def passo_automacao(cfg, env):
 
 
 def passo_publicacao(cfg, env):
-    titulo(5, 'Publicação com login (opcional)', 'O painel abre direto no navegador. Para publicar na internet, ele exige\n'
+    titulo(6, 'Publicação com login (opcional)', 'O painel abre direto no navegador. Para publicar na internet, ele exige\n'
            'login pelo Google, restrito ao domínio do e-mail do time.')
     login = cfg.setdefault('login', {})
     login['dominio'] = pergunta('     Domínio dos e-mails que podem entrar (ex.: suaempresa.com.br; vazio = só local)', login.get('dominio', ''))
@@ -278,7 +303,7 @@ def main():
     print(' Você vai ligar o painel ao seu Jira e, se quiser, ao Qase, ao Git e aos testes automatizados.')
     cfg = C.ler_json(CONFIG, {}) if os.path.exists(CONFIG) else {}
     if cfg and not so and not sim('\nJá existe uma configuração. Revisar passo a passo (os valores atuais viram sugestão)?', True):
-        print('Nada mudou. Para refazer só uma parte: py iniciar.py --so <jira|qase|git|automacao|publicacao>')
+        print('Nada mudou. Para refazer só uma parte: py iniciar.py --so <jira|qase|fluxo|git|automacao|publicacao>')
         return 0
     if so and so != 'jira' and not cfg.get('projetos'):
         sys.exit('Configure o Jira primeiro: py iniciar.py')
@@ -288,10 +313,12 @@ def main():
     for k in ('JIRA_EMAIL', 'JIRA_TOKEN', 'QT'):
         env[k] = env.get(k) or os.environ.get(k, '')
     repos = C.ler_json(REPOS, {})
+    regras = C.ler_json(REGRAS, {'_leia': 'Decisões de QA por projeto (ver exemplo/regras.json e o README).'})
 
     for s in [so] if so else SECOES:
         if s == 'jira': passo_jira(cfg, env)
         elif s == 'qase': passo_qase(cfg, env)
+        elif s == 'fluxo': passo_fluxo(cfg, env, regras)
         elif s == 'git': passo_git(cfg, env, repos)
         elif s == 'automacao': passo_automacao(cfg, env)
         elif s == 'publicacao': passo_publicacao(cfg, env)
@@ -303,7 +330,6 @@ def main():
     repos = {'_leia': 'Esteira de deploy por projeto (gerado pelo iniciar.py; exemplo em exemplo/repos.json).',
              **{k: repos.get(k) or {'ambientes': [], 'repos': []} for k in chaves}}
     json.dump(repos, open(REPOS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    regras = C.ler_json(REGRAS, {'_leia': 'Decisões de QA por projeto (ver exemplo/regras.json e o README).'})
     for k in chaves:
         regras.setdefault(k, {'epicos': [], 'historias': [], 'porque': {}})
     json.dump(regras, open(REGRAS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
