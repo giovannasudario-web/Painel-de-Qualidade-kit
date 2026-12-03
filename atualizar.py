@@ -6,12 +6,14 @@
     py atualizar.py --so-montar              # sem coletar nada, so remonta o HTML
 
 Cada fonte e opcional: sem QT, o Qase fica como esta; sem repos no repos.json, o Git
-e pulado. Os tokens ficam so no ambiente, nunca em arquivo.
+e pulado. Os tokens vem do .env gravado pelo iniciar.py (ou do ambiente).
 """
 import json, os, subprocess, sys
 
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 FONTE = os.path.join(RAIZ, 'painel-fonte')
+sys.path.insert(0, FONTE)
+import config  # noqa: E402,F401  (carrega o .env no ambiente, que os coletores herdam)
 sys.stdout.reconfigure(encoding='utf-8')
 args = sys.argv[1:]
 
@@ -36,18 +38,18 @@ def main():
             rodar('consol.py')
             rodar('prep.py')
         elif not os.path.exists(os.path.join(RAIZ, 'dados', 'data.json')):
-            sys.exit('\nAinda nao ha nenhuma coleta do Jira. Defina JIRA_EMAIL e JIRA_TOKEN no ambiente e rode de novo.\n'
+            sys.exit('\nAinda nao ha nenhuma coleta do Jira e faltam as credenciais. Rode py iniciar.py (ou py iniciar.py --so jira).\n'
                      'Token: id.atlassian.com > Gerenciar conta > Seguranca > Tokens de API.\n'
                      'Para ver o painel antes disso, com dados ficticios: py painel-fonte/build.py --exemplo')
         else:
-            print('\n== Jira: sem JIRA_EMAIL e JIRA_TOKEN no ambiente; ficam os dados da ultima coleta.')
+            print('\n== Jira: sem credenciais (py iniciar.py --so jira); ficam os dados da ultima coleta.')
 
         usa_qase = (cfg.get('qase') or {}).get('ativo') is not False and any(p.get('qase') is not False for p in cfg['projetos'])
         if usa_qase and os.environ.get('QT'):
             rodar('qfetch.py')
             rodar('qprep.py')
         elif usa_qase:
-            print('\n== Qase: sem QT no ambiente; ficam os dados da ultima coleta.')
+            print('\n== Qase: sem o token (py iniciar.py --so qase); ficam os dados da ultima coleta.')
 
         repos = os.path.join(RAIZ, 'repos.json')
         if os.path.exists(repos) and any((v or {}).get('repos') for k, v in json.load(open(repos, encoding='utf-8')).items() if not k.startswith('_')):

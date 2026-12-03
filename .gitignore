@@ -14,3 +14,6 @@ __pycache__/
 node_modules/
 .vercel/
 exemplo/entrada/
+
+# Tokens locais (gravados pelo iniciar.py)
+.env

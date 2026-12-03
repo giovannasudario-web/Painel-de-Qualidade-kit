@@ -5,12 +5,34 @@ Pastas (a partir da raiz do kit):
     regras.json          decisoes de QA (itens fora do Qase, versoes, limite do dev)
     repos.json           esteira de deploy: repositorios e branches de ambiente
     dados/               o que os coletores gravam (Jira, Qase, Git, automacao)
+    .env                 tokens (JIRA_EMAIL, JIRA_TOKEN, QT): so na sua maquina, fora do Git
 
 PAINEL_RAIZ no ambiente troca a raiz (o build.py --exemplo usa a pasta exemplo/).
 """
 import json, os, sys
 
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ENV = os.path.join(KIT, '.env')
+
+
+def ler_env(caminho=ENV):
+    """Le um arquivo .env simples (CHAVE=valor por linha; # comenta)."""
+    valores = {}
+    if os.path.exists(caminho):
+        for linha in open(caminho, encoding='utf-8-sig'):
+            linha = linha.strip()
+            if linha and not linha.startswith('#') and '=' in linha:
+                k, v = linha.split('=', 1)
+                valores[k.strip()] = v.strip().strip('"').strip("'")
+    return valores
+
+
+# Os tokens do .env entram no ambiente de todo script que importa este modulo. O que ja
+# estiver definido no ambiente vale mais que o arquivo.
+for _k, _v in ler_env().items():
+    if _v and not os.environ.get(_k):
+        os.environ[_k] = _v
+
 RAIZ = os.path.abspath(os.environ.get('PAINEL_RAIZ') or KIT)
 DADOS = os.path.join(RAIZ, 'dados')
 CONFIG = os.path.join(RAIZ, 'painel.config.json')

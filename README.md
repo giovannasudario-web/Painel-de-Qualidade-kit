@@ -12,44 +12,70 @@ Tudo o que é do seu time fica em três arquivos JSON na raiz do kit. O código 
 
 **[▶ Assistir ao vídeo completo, com narração (1min56)](docs/kit-painel-qualidade.mp4)**
 
-**Antes de começar:**
+## Primeiros passos: ligue o painel às ferramentas do seu time
+
+O repositório não traz dado de ninguém. Depois de clonar, você liga o painel ao **seu** Jira e, se quiser, ao **seu** Qase, ao **seu** Git e aos **seus** testes. O `iniciar.py` conduz essa configuração e testa cada acesso na hora.
+
+**Você precisa de:** Python 3.10 ou mais novo (no macOS e no Linux, use `python3` no lugar de `py`) e Git. Node.js só é necessário para publicar.
+
+### 1. Clone e veja o painel de exemplo
+
+```bash
+git clone <endereço deste repositório>
+cd <pasta do repositório>
+py painel-fonte/build.py --exemplo
+```
+
+Abra o `painel-qualidade.html` no navegador. Ele mostra dois projetos fictícios, para você conhecer as áreas antes de configurar.
+
+### 2. Separe as credenciais
+
+| Fonte | O que pedir | Onde pegar | Obrigatório |
+|---|---|---|---|
+| **Jira Cloud** | endereço do site, seu e-mail e um token de API | id.atlassian.com → Gerenciar conta → Segurança → Tokens de API | sim |
+| **Qase** | token de API e o código de cada projeto | Qase → Workspace settings → API tokens | não |
+| **Git** | URL dos repositórios e as branches que são ambiente (ex.: `develop`, `main`) | o Git da sua máquina já precisa ter acesso a eles | não |
+| **Playwright** | nada: só rodar os testes com `--reporter=json` | — | não |
+| **Publicação** | domínio do e-mail do time, uma conta na Vercel e um cliente OAuth do Google | seção [Publicar com login](#publicar-com-login) | não |
+
+### 3. Rode a configuração guiada
+
+```bash
+py iniciar.py
+```
+
+São cinco passos, e cada um testa o acesso antes de seguir:
+
+1. **Jira:** valida o token, lista os projetos que a sua conta enxerga e pergunta quais entram no painel.
+2. **Qase:** valida o token, lista os projetos e liga cada um ao projeto do Jira.
+3. **Git:** confere se você tem acesso aos repositórios e se as branches de ambiente existem.
+4. **Automação:** diz em quais projetos há Playwright e quais são os perfis.
+5. **Publicação:** pede o domínio do login e os e-mails da QA.
+
+No fim, ele grava a configuração e oferece guardar os tokens num arquivo `.env`, que fica só na sua máquina e está no `.gitignore`. Depois, oferece já fazer a primeira coleta.
+
+Para refazer só uma parte: `py iniciar.py --so jira` (ou `qase`, `git`, `automacao`, `publicacao`).
+
+### 4. Confira e atualize
+
+```bash
+py verificar.py     # testa cada fonte e mostra o que falta, com o comando que resolve
+py atualizar.py     # coleta Jira, Qase e Git e monta o painel-qualidade.html
+```
+
+Para trazer os testes automatizados:
+
+```bash
+npx playwright test --reporter=json > resultados.json
+py atualizar.py --automacao resultados.json
+```
+
+O `atualizar.py` é o comando do dia a dia. Para pôr o painel no ar com login, use o `py publicar.py`.
+
+### Material de apoio
+
 - **Skills do Claude Code** para escrever tarefas do Jira, fazer code review e escrever a descrição do PR: [skills/](skills/README.md). Elas funcionam sem o painel.
-- **O que já está pronto e o que falta:** [docs/ANALISE.md](docs/ANALISE.md)
-
-## Começar em 5 minutos
-
-Você precisa de Python 3.10 ou mais novo. Node.js só é necessário para publicar.
-
-```bash
-py painel-fonte/build.py --exemplo   # 1. painel com dados fictícios, para conhecer
-py iniciar.py                        # 2. responde 8 perguntas e grava a sua configuração
-py atualizar.py                      # 3. coleta o Jira (e o Qase, o Git...) e monta o painel
-```
-
-Abra `painel-qualidade.html` no navegador. No macOS ou Linux, use `python3` no lugar de `py`.
-
-### Credenciais
-
-Elas ficam só no ambiente, nunca em arquivo:
-
-| Variável | Para quê | Onde pegar |
-|---|---|---|
-| `JIRA_EMAIL` | conta Atlassian | o seu e-mail do Jira |
-| `JIRA_TOKEN` | token da API | id.atlassian.com → Gerenciar conta → Segurança → Tokens de API |
-| `QT` | token do Qase (opcional) | Qase → Workspace settings → API tokens |
-
-No PowerShell:
-
-```powershell
-$env:JIRA_EMAIL = "voce@empresa.com"
-$env:JIRA_TOKEN = "..."
-```
-
-No bash:
-
-```bash
-export JIRA_EMAIL=voce@empresa.com JIRA_TOKEN=...
-```
+- **O que já está pronto e o que falta:** [docs/ANALISE.md](docs/ANALISE.md).
 
 ## O que o painel mostra
 
@@ -126,7 +152,7 @@ Fica por projeto e tem exemplo em `exemplo/regras.json`:
 
 ### `repos.json`: esteira de deploy
 
-Lista os repositórios e as branches que são ambiente, na ordem do dev até o cliente. O `coleta_git.py` faz um espelho leve de cada repositório (só os commits) e procura as chaves do Jira nos commits e nos nomes de branch. Ele usa o Git que já está configurado na sua máquina.
+Lista os repositórios e as branches que são ambiente, na ordem do dev até o cliente. O `coleta_git.py` faz um espelho leve de cada repositório (só os commits) e procura as chaves do Jira nos commits e nos nomes de branch. Ele usa o Git que já está configurado na sua máquina. O `py iniciar.py --so git` monta este arquivo e confere o acesso e as branches.
 
 ## Testes automatizados
 
@@ -172,7 +198,8 @@ Só entra quem tiver e-mail `@login.dominio`. Sem domínio configurado, ninguém
 ## Estrutura
 
 ```text
-iniciar.py            configuração inicial (perguntas)
+iniciar.py            configuração guiada: Jira, Qase, Git, automação e publicação, testando cada acesso
+verificar.py          diagnóstico: o que está ligado, o que falta e como resolver
 atualizar.py          coleta tudo o que estiver configurado e monta
 publicar.py           monta e publica na Vercel
 painel-fonte/
@@ -191,7 +218,7 @@ video/                fonte do vídeo (Remotion): captura.cjs → narracao.mjs �
 dados/                o que os coletores gravam (fora do Git)
 ```
 
-Os arquivos `painel.config.json`, `regras.json`, `repos.json` e a pasta `dados/` ficam no `.gitignore`. Se você versionar a sua instância num repositório **privado** do time, tire essas linhas.
+Os arquivos `painel.config.json`, `regras.json`, `repos.json`, `.env` (tokens) e a pasta `dados/` ficam no `.gitignore`. Se você versionar a sua instância num repositório **privado** do time, tire essas linhas.
 
 ## Limites conhecidos
 
