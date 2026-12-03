@@ -19,6 +19,8 @@ type Cena = { id: string; texto: string; legenda: string; arquivo: string; durac
 const CENAS = narracao as Cena[];
 const quadros = (c: Cena) => Math.ceil((LEAD + c.duracao + TAIL) * FPS);
 export const duracaoTotal = () => CENAS.reduce((s, c) => s + quadros(c), 0);
+/* Segundo em que a cena começa no vídeo (usado pela prévia em GIF). */
+export const inicioCena = (id: string) => CENAS.slice(0, CENAS.findIndex((c) => c.id === id)).reduce((s, c) => s + quadros(c), 0) / FPS;
 const cena = (id: string) => CENAS.find((c) => c.id === id)!;
 // Segundos (desde o início da fala) em que a palavra é dita, pela posição dela no texto.
 const em = (c: Cena, palavra: string, desde = 0) => {
@@ -282,7 +284,7 @@ const CONFIG_LINHAS: { t: string; k?: string }[] = [
   { t: '    {' , k: 'projetos' },
   { t: '      "chave": "ABC",', k: 'projetos' },
   { t: '      "nome": "Portal",', k: 'projetos' },
-  { t: '      "modulos": ["sprint", "automacao", "versoes"]', k: 'modulos' },
+  { t: '      "modulos": ["sprint", "pair", "automacao"]', k: 'modulos' },
   { t: '    }', k: 'projetos' },
   { t: '  ]' },
   { t: '}' },
@@ -302,10 +304,11 @@ const Config: React.FC = () => {
       tl.to(`.k-${k}`, { backgroundColor: 'rgba(6,182,212,.22)', duration: 0.3 }, t);
       if (i < marcas.length - 1) tl.to(`.k-${k}`, { backgroundColor: 'rgba(0,0,0,0)', duration: 0.3 }, LEAD + em(c, marcas[i + 1][1]));
     });
-    ['sprint', 'automacao', 'versoes'].forEach((m, i) => tl.from(`.mod-${i}`, { y: 30, opacity: 0, duration: 0.45, ease: 'back.out(2)' }, LEAD + em(c, ['cartão da sprint', 'automação', 'versões'][i])));
+    ['cartão da sprint', 'pair testing', 'automação', 'versões'].forEach((fala, i) => tl.from(`.mod-${i}`, { y: 30, opacity: 0, duration: 0.45, ease: 'back.out(2)' }, LEAD + em(c, fala)));
   });
   const mods = [
-    { n: 'sprint', d: 'Cartão da sprint e pair testing', cor: C.blue },
+    { n: 'sprint', d: 'Cartão da sprint: prazo, prontos e previsão', cor: C.blue },
+    { n: 'pair', d: 'Pair testing de cada história', cor: C.green },
     { n: 'automacao', d: 'Testes do Playwright', cor: C.orange },
     { n: 'versoes', d: 'Seletor v1 × v2', cor: C.violet },
   ];
@@ -337,15 +340,28 @@ const Config: React.FC = () => {
   );
 };
 
-const TERMINAL: { cmd: string; fala: string; saida: { t: string; cor?: string }[] }[] = [
-  { cmd: 'py iniciar.py', fala: 'O iniciar', saida: [
-    { t: 'Site do Jira: suaempresa.atlassian.net' }, { t: 'Chaves dos projetos: ABC, XYZ' }, { t: 'O time usa o Qase? s' },
-    { t: '✓ painel.config.json gravado', cor: C.green }] },
-  { cmd: 'py atualizar.py', fala: 'O atualizar', saida: [
-    { t: '== coleta_jira.py   312 histórias' }, { t: '== qfetch.py        Qase: 204 casos' }, { t: '== build.py' },
-    { t: '✓ painel-qualidade.html montado', cor: C.green }] },
-  { cmd: 'py publicar.py', fala: 'o publicar', saida: [
-    { t: '== Publicando em produção' }, { t: '✓ No ar: https://' + ENDERECO, cor: C.green }] },
+type Saida = { t: string; fala: string; cor?: string };
+const TERMINAL: { cmd: string; fala: string; saida: Saida[] }[] = [
+  { cmd: 'py iniciar.py', fala: 'o iniciar', saida: [
+    { t: 'Passo 1 de 6 · Jira       [ok] conectado como Ana Lima', fala: 'Jira' },
+    { t: 'Passo 2 de 6 · Qase       [ok] 3 projetos encontrados', fala: 'Qase' },
+    { t: 'Passo 3 de 6 · Fluxo do time', fala: 'fluxo do time' },
+    { t: '   O time trabalha com sprints? s', fala: 'sprints' },
+    { t: '   O time faz pair testing? s', fala: 'pair testing', cor: C.orange },
+    { t: 'Passos 4 a 6 · Git, automação, publicação', fala: 'Git' },
+    { t: '✓ configuração gravada', fala: 'publicação', cor: C.green }] },
+  { cmd: 'py verificar.py', fala: 'o verificar', saida: [
+    { t: '[ok] Jira  [ok] Qase  [ok] Git  · 0 pendências', fala: 'mostra o que falta' }] },
+  { cmd: 'py atualizar.py', fala: 'o atualizar', saida: [
+    { t: '✓ painel-qualidade.html montado', fala: 'monta o painel', cor: C.green }] },
+];
+const PASSOS = [
+  { t: 'Jira', d: 'token testado, projetos escolhidos', cor: C.blue, fala: 'Jira' },
+  { t: 'Qase', d: 'projetos ligados ao Jira', cor: C.green, fala: 'Qase' },
+  { t: 'Fluxo do time', d: 'sprints e pair testing?', cor: C.orange, fala: 'fluxo do time' },
+  { t: 'Git', d: 'repositórios e ambientes', cor: C.violet, fala: 'Git' },
+  { t: 'Automação', d: 'relatório do Playwright', cor: C.orange, fala: 'automação' },
+  { t: 'Publicação', d: 'login pelo Google', cor: C.cyan, fala: 'publicação' },
 ];
 
 const Comandos: React.FC = () => {
@@ -353,22 +369,20 @@ const Comandos: React.FC = () => {
   const ref = useGsap<HTMLDivElement>((tl) => {
     tl.from('.t-eye, .t-txt', { y: 20, opacity: 0, duration: 0.6, stagger: 0.1 }, 0.1);
     tl.from('.term', { y: 60, opacity: 0, duration: 0.7, ease: 'power3.out' }, 0.3);
+    tl.from('.passo', { x: 40, opacity: 0, duration: 0.5, stagger: 0.08, ease: 'power2.out' }, 0.5);
     TERMINAL.forEach((b, i) => {
       const t = LEAD + em(c, b.fala) - 0.3;
-      tl.fromTo(`.cmd-${i}`, { width: 0 }, { width: b.cmd.length * 17.6 + 4, duration: 0.6, ease: `steps(${b.cmd.length})` }, t);
-      tl.from(`.out-${i}`, { opacity: 0, y: 10, duration: 0.25, stagger: 0.35 }, t + 0.8);
-      tl.from(`.passo-${i}`, { x: 40, opacity: 0, duration: 0.5, ease: 'back.out(1.8)' }, t);
+      tl.fromTo(`.cmd-${i}`, { width: 0 }, { width: b.cmd.length * 17.6 + 4, duration: 0.5, ease: `steps(${b.cmd.length})` }, t);
+      b.saida.forEach((s, j) => tl.from(`.out-${i}-${j}`, { opacity: 0, y: 10, duration: 0.3 }, Math.max(t + 0.5, LEAD + em(c, s.fala) - 0.1)));
     });
-    tl.from('.login', { scale: 0.7, opacity: 0, duration: 0.5, ease: 'back.out(2)' }, LEAD + em(c, 'login pelo Google'));
+    PASSOS.forEach((p, i) => {
+      tl.to(`.passo-${i}`, { borderColor: p.cor, backgroundColor: p.cor + '22', duration: 0.3 }, LEAD + em(c, p.fala) - 0.1);
+      tl.fromTo(`.passo-${i} .num`, { scale: 1 }, { scale: 1.25, duration: 0.2, yoyo: true, repeat: 1 }, LEAD + em(c, p.fala) - 0.1);
+    });
   });
-  const passos = [
-    { n: '1', t: 'iniciar', d: 'perguntas → configuração', cor: C.cyan },
-    { n: '2', t: 'atualizar', d: 'coleta e monta o painel', cor: C.orange },
-    { n: '3', t: 'publicar', d: 'no ar, com login', cor: C.green },
-  ];
   return comFala(c,
     <div ref={ref} style={{ position: 'absolute', inset: 0, fontFamily: FONT, color: C.ink }}>
-      <Titulo eyebrow="PARA COMEÇAR" texto="Três comandos" />
+      <Titulo eyebrow="PARA COMEÇAR" texto="Configuração guiada" />
       <div className="term" style={{ position: 'absolute', left: 160, top: 220, width: 1080, height: 720, background: '#070b18', border: `1px solid ${C.line}`, borderRadius: 18, overflow: 'hidden', boxShadow: '0 30px 90px rgba(0,0,0,.5)' }}>
         <div style={{ height: 46, background: '#1b2342', display: 'flex', alignItems: 'center', gap: 8, padding: '0 18px' }}>
           {['#f87171', '#f5a524', '#22c55e'].map((k) => <span key={k} style={{ width: 13, height: 13, borderRadius: 7, background: k }} />)}
@@ -376,24 +390,20 @@ const Comandos: React.FC = () => {
         </div>
         <div style={{ padding: '22px 30px', fontFamily: MONO, fontSize: 29, lineHeight: '44px' }}>
           {TERMINAL.map((b, i) => (
-            <div key={i} style={{ marginBottom: 16 }}>
+            <div key={i} style={{ marginBottom: 18 }}>
               <div style={{ display: 'flex' }}><span style={{ color: C.green, marginRight: 14 }}>$</span><span className={`cmd-${i}`} style={{ display: 'inline-block', overflow: 'hidden', whiteSpace: 'nowrap', color: C.ink, fontWeight: 700 }}>{b.cmd}</span></div>
-              {b.saida.map((s, j) => <div key={j} className={`out-${i}`} style={{ color: s.cor ?? C.muted, fontSize: 24, lineHeight: '36px', paddingLeft: 34 }}>{s.t}</div>)}
+              {b.saida.map((s, j) => <div key={j} className={`out-${i}-${j}`} style={{ color: s.cor ?? C.muted, fontSize: 23, lineHeight: '35px', paddingLeft: 34, whiteSpace: 'pre' }}>{s.t}</div>)}
             </div>
           ))}
         </div>
       </div>
-      <div style={{ position: 'absolute', left: 1300, top: 240, width: 480 }}>
-        {passos.map((p, i) => (
-          <div key={p.n} className={`passo-${i}`} style={{ display: 'flex', gap: 20, alignItems: 'center', background: C.card, border: `1px solid ${C.line}`, borderRadius: 18, padding: '20px 24px', marginBottom: 20 }}>
-            <div style={{ width: 62, height: 62, flex: 'none', borderRadius: 31, background: p.cor, color: '#06101f', fontSize: 32, fontWeight: 700, display: 'grid', placeItems: 'center' }}>{p.n}</div>
-            <div><div style={{ fontSize: 32, fontWeight: 700 }}>{p.t}</div><div style={{ fontSize: 22, color: C.muted, marginTop: 4 }}>{p.d}</div></div>
+      <div style={{ position: 'absolute', left: 1290, top: 222, width: 500 }}>
+        {PASSOS.map((p, i) => (
+          <div key={p.t} className={`passo passo-${i}`} style={{ display: 'flex', gap: 18, alignItems: 'center', background: C.card, border: `2px solid ${C.line}`, borderRadius: 16, padding: '13px 20px', marginBottom: 12 }}>
+            <div className="num" style={{ width: 50, height: 50, flex: 'none', borderRadius: 25, background: p.cor, color: '#06101f', fontSize: 26, fontWeight: 700, display: 'grid', placeItems: 'center' }}>{i + 1}</div>
+            <div><div style={{ fontSize: 28, fontWeight: 700 }}>{p.t}</div><div style={{ fontSize: 20, color: C.muted, marginTop: 2 }}>{p.d}</div></div>
           </div>
         ))}
-        <div className="login" style={{ marginTop: 14, display: 'flex', gap: 16, alignItems: 'center', border: `2px solid ${C.cyan}`, borderRadius: 18, padding: '18px 22px', background: C.cyan + '14' }}>
-          <Icone d={I.lock} cor={C.cyan} tam={40} />
-          <div><div style={{ fontSize: 26, fontWeight: 700 }}>Login pelo Google</div><div style={{ fontSize: 22, color: C.muted }}>só contas <b style={{ color: C.ink }}>@suaempresa.com.br</b></div></div>
-        </div>
       </div>
     </div>,
   );

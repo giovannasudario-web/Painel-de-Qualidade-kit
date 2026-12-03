@@ -10,7 +10,7 @@ Tudo o que é do seu time fica em três arquivos JSON na raiz do kit. O código 
 
 [![Prévia do vídeo: abertura, diagrama de como funciona e a Visão geral do painel. Clique para assistir ao vídeo completo.](docs/video-previa.gif)](docs/kit-painel-qualidade.mp4)
 
-**[▶ Assistir ao vídeo completo, com narração (1min56)](docs/kit-painel-qualidade.mp4)**
+**[▶ Assistir ao vídeo completo, com narração (2min03)](docs/kit-painel-qualidade.mp4)**
 
 ## Primeiros passos: ligue o painel às ferramentas do seu time
 

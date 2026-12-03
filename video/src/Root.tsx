@@ -1,9 +1,10 @@
 import React from 'react';
 import { Composition, Sequence, Series } from 'remotion';
-import { Video, duracaoTotal, FPS } from './Video';
+import { Video, duracaoTotal, inicioCena, FPS } from './Video';
 
 // Prévia para o README (GIF): três trechos do vídeo, sem áudio. [início em segundos, duração em segundos]
-const TRECHOS: [number, number][] = [[2.2, 5], [16, 8], [57.5, 5.5]];
+// O início vem da cena, para a prévia não desalinhar quando a narração muda de duração.
+const TRECHOS: [number, number][] = [[2.2, 5], [inicioCena('ideia') + 3.3, 8], [inicioCena('visao') + 0.7, 5.5]];
 const Previa: React.FC = () => (
   <Series>
     {TRECHOS.map(([ini, dur]) => (

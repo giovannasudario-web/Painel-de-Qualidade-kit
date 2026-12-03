@@ -58,6 +58,9 @@ def main():
     if '--automacao' in args:
         rodar('playwright_para_auto.py', os.path.abspath(args[args.index('--automacao') + 1]))
 
+    if not os.path.exists(os.path.join(RAIZ, 'dados', 'data.json')):
+        sys.exit('\nAinda nao ha dados do Jira para montar o painel. Rode py atualizar.py (sem --so-montar) com as credenciais\n'
+                 'configuradas (py iniciar.py --so jira). Para ver o painel com dados ficticios: py painel-fonte/build.py --exemplo')
     rodar('build.py')
     print(f'\nPronto. Abra {os.path.join(RAIZ, "painel-qualidade.html")} no navegador, ou publique com: py publicar.py')
     return 0

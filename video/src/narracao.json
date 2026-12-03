@@ -15,17 +15,17 @@
   },
   {
     "id": "config",
-    "texto": "Tudo o que é do seu time fica no painel ponto config ponto json: o site do Jira, os projetos, e quais módulos cada projeto liga, como o cartão da sprint, a automação ou o seletor de versões.",
+    "texto": "Tudo o que é do seu time fica no painel ponto config ponto json: o site do Jira, os projetos, e quais módulos cada projeto liga, como o cartão da sprint, o pair testing, a automação ou o seletor de versões.",
     "arquivo": "audio/config.mp3",
-    "duracao": 12.096,
-    "legenda": "Tudo o que é do seu time fica no painel.config.json: o site do Jira, os projetos, e quais módulos cada projeto liga, como o cartão da sprint, a automação ou o seletor de versões."
+    "duracao": 13.032,
+    "legenda": "Tudo o que é do seu time fica no painel.config.json: o site do Jira, os projetos, e quais módulos cada projeto liga, como o cartão da sprint, o pair testing, a automação ou o seletor de versões."
   },
   {
     "id": "comandos",
-    "texto": "Para começar, são três comandos. O iniciar faz algumas perguntas e grava a configuração. O atualizar coleta as fontes e monta o painel. E o publicar coloca o painel no ar, com login pelo Google, só para o domínio da sua empresa.",
+    "texto": "Para começar, o iniciar conduz a configuração em seis passos. Primeiro o Jira e o Qase, com cada token testado na hora. Depois, o fluxo do time: se trabalha com sprints e se faz pair testing. Em seguida, o Git, a automação e a publicação. No fim, o verificar mostra o que falta, e o atualizar coleta tudo e monta o painel.",
     "arquivo": "audio/comandos.mp3",
-    "duracao": 14.352,
-    "legenda": "Para começar, são três comandos. O iniciar faz algumas perguntas e grava a configuração. O atualizar coleta as fontes e monta o painel. E o publicar coloca o painel no ar, com login pelo Google, só para o domínio da sua empresa."
+    "duracao": 20.352,
+    "legenda": "Para começar, o iniciar conduz a configuração em seis passos. Primeiro o Jira e o Qase, com cada token testado na hora. Depois, o fluxo do time: se trabalha com sprints e se faz pair testing. Em seguida, o Git, a automação e a publicação. No fim, o verificar mostra o que falta, e o atualizar coleta tudo e monta o painel."
   },
   {
     "id": "visao",
