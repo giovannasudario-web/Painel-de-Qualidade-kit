@@ -8,7 +8,9 @@ Tambem grava o proxy.js (login da publicacao) com a configuracao embutida: o mid
 da Vercel sobe sozinho, sem arquivos vizinhos, entao ele nao pode ler o JSON na hora.
 """
 import json, os, re, sys
+from datetime import date, timedelta
 
+sys.stdout.reconfigure(encoding='utf-8')
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 if '--exemplo' in sys.argv:
@@ -22,7 +24,25 @@ SAIDA = os.path.abspath(sys.argv[sys.argv.index('--saida') + 1]) if '--saida' in
 def ler(n): return open(os.path.join(AQUI, n), encoding='utf-8').read()
 # JSON dentro de <script>: '</' e '<!--' escapados para o HTML nao fechar nem abrir comentario no meio.
 def js(v): return json.dumps(v, ensure_ascii=False).replace('</', r'<\/').replace('<!--', r'<\!--')
-def dado(nome, padrao): return js(C.ler_json(os.path.join(C.DADOS, nome), padrao))
+def dado(nome, padrao): return deslocar(js(C.ler_json(os.path.join(C.DADOS, nome), padrao)))
+
+
+# Exemplo sempre atual: os dados ficticios tem datas fixas, e o painel de quem acabou de clonar
+# mostraria "dados velhos" depois de uma semana. Com --exemplo, toda data AAAA-MM-DD dos dados e
+# empurrada para que a coleta do Jira caia hoje. Os arquivos de exemplo/ nao mudam.
+DESLOCA = 0
+DATA = re.compile(r'\b(20\d\d-[01]\d-[0-3]\d)')
+
+
+def deslocar(s):
+    if not DESLOCA:
+        return s
+    def troca(m):
+        try:
+            return (date.fromisoformat(m.group(1)) + timedelta(days=DESLOCA)).isoformat()
+        except ValueError:
+            return m.group(1)
+    return DATA.sub(troca, s)
 
 
 # Dado pessoal: e-mail fora dos dominios de trabalho e de teste nao entra no painel. Resultados
@@ -48,7 +68,7 @@ def dado_mascarado(nome, padrao):
     return s
 
 
-def raiz(nome, padrao): return js(C.ler_json(os.path.join(C.RAIZ, nome), padrao))
+def raiz(nome, padrao): return deslocar(js(C.ler_json(os.path.join(C.RAIZ, nome), padrao)))
 def esc(s): return str(s).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
 
 
@@ -56,6 +76,9 @@ if not os.path.exists(os.path.join(C.DADOS, 'data.json')):
     sys.exit(f'Falta {os.path.join(C.DADOS, "data.json")}. Rode py atualizar.py (ou use --exemplo).')
 
 fontes = C.ler_json(os.path.join(C.DADOS, 'fontes.json'), {})
+if '--exemplo' in sys.argv and fontes.get('jira'):
+    DESLOCA = (date.today() - date.fromisoformat(fontes['jira'])).days
+    fontes = {k: deslocar(v) if isinstance(v, str) else v for k, v in fontes.items()}
 areas = cfg.get('areas') or {}
 qase_ativo = (cfg.get('qase') or {}).get('ativo') is not False
 

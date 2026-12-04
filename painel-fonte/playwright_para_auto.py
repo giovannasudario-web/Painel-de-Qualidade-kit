@@ -76,7 +76,8 @@ def erro_de(res):
 
 projetos_pw = set()
 testes = []
-EXEC = 'pw-' + time.strftime('%Y%m%d-%H%M')
+# A execução se identifica pelo início do relatório: converter o mesmo relatório duas vezes dá o mesmo arquivo.
+EXEC = 'pw-' + (re.sub(r'[^0-9]', '', (REL.get('stats') or {}).get('startTime') or '')[:12] or time.strftime('%Y%m%d%H%M'))
 
 
 def andar(suite, arquivo, caminho, nome_secao):

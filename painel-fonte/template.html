@@ -1272,7 +1272,7 @@ function renderHead(F){
     :VIEW==='manual'
     ?`<span>Do workshop de Cultura e Processo de Qualidade · Time de QA</span><a href="${MANUAL}" target="_blank" rel="noopener">Abrir em tela cheia ↗</a>`
     :VIEW==='tarefas'
-    ?`<span>Padrão de escrita de tarefas Jira</span><span class="muted">Adapte o texto da skill ao seu time no template.html</span>`
+    ?`<span>Padrão de escrita de tarefas Jira</span><span class="muted">Copie a skill para o Claude ou use as estruturas abaixo</span>`
     :VIEW==='codereview'
     ?`<span>Skill dev-code-review · Claude Code</span><span class="muted">Fonte: plugins/dev-code-review</span>`
     :`<span>Dados de <strong>${brDate(SNAPSHOT)}</strong>${idadePill}</span><span id="attSlot"></span><span>${fmt(F.length)} itens</span><a href="${JIRA}/issues/?jql=${jql}" target="_blank" rel="noopener">Abrir no Jira ↗</a>`;
@@ -2389,7 +2389,7 @@ function depOnde(i){
 const depDias = d=>Math.max(0,Math.round((toD(GSNAP)-toD(d))/dayMs));
 const depDiasTxt = n=>n===0?'hoje':n===1?'há 1 dia':`há ${n} dias`;
 const depDeploy = d=>d==='automatico'?'deploy automático a cada push'
-  :d==='manual'?'deploy manual, por Run workflow':'sem deploy';
+  :d==='manual'?'deploy manual':'sem deploy';
 const depDeployCurto = d=>d==='automatico'?'deploy automático':d==='manual'?'deploy manual':'sem deploy';
 const depBranchUrl = (repo,branch)=>`${GITHUB}/${encodeURIComponent(repo)}/tree/${encodeURIComponent(branch)}`;
 
@@ -2495,7 +2495,7 @@ function renderDeployAgora(g){
   $('depAgoraFoto').textContent=`Git de ${brDate(GSNAP)}`;
   $('depAgoraNota').textContent=`O painel lê os repositórios, não os deploys: ele sabe que o código entrou na branch, não se o workflow rodou depois nem se passou.`
     +(prod.porque?` ${prod.porque}`:'')
-    +` A foto do Git é refeita na máquina de quem cuida do painel: pelo botão Atualizar o Git, aqui em cima, no painel local, ou por py coleta_git.py — o botão Atualizar o Jira não mexe nela.`;
+    +` A foto do Git é refeita na máquina de quem cuida do painel, com py atualizar.py: o botão Atualizar o Jira do painel publicado não mexe nela.`;
 }
 
 function renderDeploy(){
@@ -2546,7 +2546,7 @@ function renderDeploy(){
 
   const manual=g.ambientes.filter(a=>a.deploy==='manual').map(a=>a.tag);
   $('depNota').textContent=`Estar na branch não quer dizer que o deploy rodou`
-    +(manual.length?`: em ${manual.join(' e ')}, alguém ainda precisa clicar em Run workflow. `:'. ')
+    +(manual.length?`: em ${manual.join(' e ')}, alguém ainda precisa disparar a publicação. `:'. ')
     +`E Local quer dizer que nada foi enviado ao GitHub, não que o código esteja na máquina de alguém — isso o Git não tem como saber.`;
 
   const al=$('depAlerta');

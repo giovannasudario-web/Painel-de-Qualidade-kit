@@ -156,10 +156,19 @@ for hk, h, status, ek in historias_L:
         chaves[hk] = {'amb': {'Homologação': '2026-11-29'}, 'br': [], 'repos': ['loja-web', 'loja-api']}
     elif status == 'In Progress':
         chaves[hk] = {'amb': {}, 'br': [['loja-web', f'feature/{hk}', '2026-11-30']], 'repos': ['loja-web']}
+# Subidas de exemplo: merges que levaram tarefas para cada ambiente (o cartão "O que está no ar").
+feitas = [h[0] for h in historias_L if h[2] == 'Done']
+revisao = [h[0] for h in historias_L if h[2] == 'Code Review']
+def ev(dia, hora, sha, autor, msg, chaves, repo='loja-web'):
+    return {'data': dia, 'quando': f'{dia}T{hora}:00-03:00', 'sha': sha, 'autor': autor, 'msg': msg, 'chaves': chaves, 'repo': repo}
+ev_homolog = [ev('2026-11-29', '16:40', 'a1c9e02', 'Bruno Costa', f'Merge pull request #48 from feature/{revisao[0]}', revisao[:2]),
+              ev('2026-11-27', '11:05', '7d03b4f', 'Ana Lima', f'Merge pull request #46 from feature/{feitas[0]}', feitas[:3], 'loja-api'),
+              ev('2026-11-25', '15:20', '3e8a1c7', 'Diego Alves', f'Merge pull request #44 from feature/{feitas[3]}', feitas[3:6])]
+ev_prod = [ev('2026-11-27', '18:30', '9b4f2d1', 'Carla Souza', 'Merge pull request #47 from develop (release 1.4)', feitas[:6])]
 rep = lambda u: {'loja-web': {'ultimo': u, 'atras': 0, 'aFrente': 0}, 'loja-api': {'ultimo': u, 'atras': 0, 'aFrente': 0}}
 git = {'LOJA': {'ambientes': [
-    {'tag': 'Homologação', 'nome': 'Homologação', 'branch': 'develop', 'deploy': 'automatico', 'porque': 'Entrar na develop publica em homologação.', 'repos': rep('2026-11-29'), 'semBranch': [], 'eventos': []},
-    {'tag': 'Produção', 'nome': 'Produção', 'branch': 'main', 'deploy': 'manual', 'porque': 'A main sobe quando alguém aprova o release.', 'repos': rep('2026-11-27'), 'semBranch': [], 'eventos': []}],
+    {'tag': 'Homologação', 'nome': 'Homologação', 'branch': 'develop', 'deploy': 'automatico', 'porque': 'Entrar na develop publica em homologação.', 'repos': rep('2026-11-29'), 'semBranch': [], 'eventos': ev_homolog},
+    {'tag': 'Produção', 'nome': 'Produção', 'branch': 'main', 'deploy': 'manual', 'porque': 'A main sobe quando alguém aprova o release.', 'repos': rep('2026-11-27'), 'semBranch': [], 'eventos': ev_prod}],
     'repos': ['loja-web', 'loja-api'], 'chaves': chaves}, 'APP': {'ambientes': [], 'repos': [], 'chaves': {}}}
 json.dump(git, open(os.path.join(DADOS, 'git.json'), 'w', encoding='utf-8'), ensure_ascii=False)
 prontas = [h[0] for h in historias_L if h[2] == 'Done'][:4]
