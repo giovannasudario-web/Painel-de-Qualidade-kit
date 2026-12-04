@@ -1,7 +1,7 @@
 """Configuração guiada: liga o painel ao SEU Jira, Qase, Git e testes, testando cada acesso.
 
-    py iniciar.py              # passo a passo: Jira, Qase, fluxo do time, Git, automação, publicação
-    py iniciar.py --so qase    # refaz só uma parte: jira | qase | fluxo | git | automacao | publicacao
+    py iniciar.py              # mostra tudo o que dá para ligar e segue só o que você escolher
+    py iniciar.py --so qase    # refaz só uma parte: fontes | jira | projetos | qase | fluxo | git | automacao | publicacao
     py iniciar.py --sem-rede   # não testa os acessos (útil sem internet)
 
 Grava:
@@ -21,7 +21,10 @@ import config as C  # noqa: E402  (carrega o .env, se existir)
 CONFIG = os.path.join(RAIZ, 'painel.config.json')
 REPOS = os.path.join(RAIZ, 'repos.json')
 REGRAS = os.path.join(RAIZ, 'regras.json')
-SECOES = ['jira', 'qase', 'fluxo', 'git', 'automacao', 'publicacao']
+SECOES = ['fontes', 'jira', 'projetos', 'qase', 'fluxo', 'git', 'automacao', 'publicacao']
+PLANO = list(SECOES)   # os passos desta execução, montados depois da escolha das ferramentas
+ETAPA = ['']          # passo atual, para o título dizer "Passo X de Y"
+QUER = {}             # ferramentas escolhidas no primeiro passo
 sys.stdout.reconfigure(encoding='utf-8')
 ARGS = sys.argv[1:]
 SEM_REDE = '--sem-rede' in ARGS
@@ -30,7 +33,13 @@ SEM_REDE = '--sem-rede' in ARGS
 # ---------- conversa ----------
 
 def titulo(n, texto, sub=''):
-    print(f'\n{"=" * 64}\n Passo {n} de {len(SECOES)} · {texto}\n{"=" * 64}')
+    n = PLANO.index(ETAPA[0]) + 1 if ETAPA[0] in PLANO else n
+    if ETAPA[0] == 'fontes' and len(PLANO) == 1 and '--so' not in ARGS:
+        print(f'\n{"=" * 64}\n Primeiro passo · {texto}\n{"=" * 64}')
+        if sub:
+            print(sub)
+        return
+    print(f'\n{"=" * 64}\n Passo {n} de {len(PLANO)} · {texto}\n{"=" * 64}')
     if sub:
         print(sub)
 
@@ -83,6 +92,68 @@ def git_branches(url):
 
 # ---------- passos ----------
 
+FERRAMENTAS = [
+    ('jira', 'Jira', 'visão geral, itens, fluxo de entrega, cartão da sprint e pair testing',
+     'o site do Jira, seu e-mail e um token de API'),
+    ('qase', 'Qase', 'cobertura das histórias por casos, execuções e casos que falharam ou nunca rodaram',
+     'um token de API do Qase'),
+    ('automacao', 'Testes automatizados', 'blocos de teste, problemas agrupados e cobertura por critério de aceite',
+     'o relatório JSON do Playwright'),
+    ('git', 'Git (deploy)', 'em que ambiente está o código de cada tarefa',
+     'acesso aos repositórios pelo Git da sua máquina'),
+]
+
+
+def passo_fontes(cfg, env, repos):
+    titulo(1, 'O que você quer ligar', 'O painel junta até quatro ferramentas. Todas são opcionais: ligue só o que o seu time\n'
+           'usa (só o Jira, só o Qase, só os testes...). Dá para ligar o resto depois com py iniciar.py --so <parte>.')
+    atual = {'jira': C.usa_jira(cfg) if cfg.get('projetos') else True,
+             'qase': (cfg.get('qase') or {}).get('ativo', True) if cfg.get('projetos') else True,
+             'automacao': any('automacao' in p.get('modulos', []) for p in cfg.get('projetos', [])),
+             'git': C.usa_git(cfg, RAIZ) if cfg.get('projetos') else False}
+    while True:
+        for chave, nome, mostra, precisa in FERRAMENTAS:
+            print(f'\n  {nome}\n     mostra: {mostra}\n     precisa de: {precisa}')
+            QUER[chave] = sim(f'     Ligar {nome}?', atual[chave])
+        if any(QUER.values()):
+            break
+        falha('escolha pelo menos uma ferramenta: sem nenhuma, o painel não tem o que mostrar')
+    cfg.setdefault('jira', {})['ativo'] = QUER['jira']
+    cfg['qase'] = {'ativo': QUER['qase']}
+    ligadas = [nome for chave, nome, _, _ in FERRAMENTAS if QUER[chave]]
+    ok('vai ligar: ' + ', '.join(ligadas))
+
+
+def definir_projetos(cfg, visiveis, pergunta_chaves):
+    atuais = [p['chave'] for p in cfg.get('projetos', [])]
+    chaves = []
+    while not chaves:
+        chaves = [c.strip().upper() for c in pergunta(pergunta_chaves, ', '.join(atuais)).split(',') if c.strip()]
+        fora = [c for c in chaves if visiveis and c not in visiveis]
+        if fora:
+            falha(f'sua conta não enxerga: {", ".join(fora)}')
+            chaves = [] if not sim('Manter mesmo assim?', False) else chaves
+    antigos = {p['chave']: p for p in cfg.get('projetos', [])}
+    projetos = []
+    for k in chaves:
+        p = antigos.get(k, {'chave': k})
+        print(f'\n  -- {k}')
+        p['nome'] = pergunta('     Nome curto no painel', p.get('nome') or visiveis.get(k, k))
+        p['descricao'] = pergunta('     Descrição (opcional)', p.get('descricao', ''))
+        p['slug'] = p.get('slug') or re.sub(r'[^a-z0-9]+', '-', p['nome'].lower()).strip('-') or k.lower()
+        p.setdefault('modulos', ['sprint'] if C.usa_jira(cfg) else [])  # o passo do fluxo confirma
+        projetos.append(p)
+    cfg['projetos'] = projetos
+
+
+def passo_projetos(cfg, env):
+    titulo(2, 'Projetos', 'Sem o Jira, você diz quais projetos o painel mostra. Use o código que aparece nas suas\n'
+           'ferramentas: o do projeto no Qase, ou o prefixo das tarefas citadas nos testes e nos commits (ex.: ABC).')
+    definir_projetos(cfg, {}, '\nCódigos dos projetos, separados por vírgula (ex.: ABC, XYZ)')
+    for p in cfg['projetos']:
+        p['modulos'] = [m for m in p.get('modulos', []) if m not in ('sprint', 'pair')]  # sprint e pair vêm do Jira
+
+
 def passo_jira(cfg, env):
     titulo(1, 'Jira', 'O painel lê as histórias, bugs, épicos e sprints do Jira Cloud.\n'
            'Você vai precisar de um token de API: id.atlassian.com > Gerenciar conta > Segurança > Tokens de API.')
@@ -115,31 +186,15 @@ def passo_jira(cfg, env):
             if not sim('Continuar mesmo assim?', False):
                 sys.exit('Nada foi gravado.')
 
-    atuais = [p['chave'] for p in cfg.get('projetos', [])]
-    chaves = []
-    while not chaves:
-        chaves = [c.strip().upper() for c in pergunta('\nChaves dos projetos que o painel vai mostrar, separadas por vírgula', ', '.join(atuais)).split(',') if c.strip()]
-        fora = [c for c in chaves if visiveis and c not in visiveis]
-        if fora:
-            falha(f'sua conta não enxerga: {", ".join(fora)}')
-            chaves = [] if not sim('Manter mesmo assim?', False) else chaves
-    antigos = {p['chave']: p for p in cfg.get('projetos', [])}
-    projetos = []
-    for k in chaves:
-        p = antigos.get(k, {'chave': k})
-        print(f'\n  -- {k}')
-        p['nome'] = pergunta('     Nome curto no painel', p.get('nome') or visiveis.get(k, k))
-        p['descricao'] = pergunta('     Descrição (opcional)', p.get('descricao', ''))
-        p['slug'] = p.get('slug') or re.sub(r'[^a-z0-9]+', '-', p['nome'].lower()).strip('-') or k.lower()
-        p.setdefault('modulos', ['sprint'])  # projeto novo começa com o cartão da sprint; o passo do fluxo confirma
-        projetos.append(p)
-    cfg['projetos'] = projetos
+    cfg.setdefault('jira', {})['ativo'] = True
+    definir_projetos(cfg, visiveis, '\nChaves dos projetos que o painel vai mostrar, separadas por vírgula')
 
 
 def passo_qase(cfg, env):
     titulo(2, 'Qase (opcional)', 'Cobertura das histórias por casos de teste, execuções e defeitos.\n'
            'Token: Qase > Workspace settings > API tokens.')
-    if not sim('O time usa o Qase?', (cfg.get('qase') or {}).get('ativo', True)):
+    usa = QUER['qase'] if 'qase' in QUER else sim('O time usa o Qase?', (cfg.get('qase') or {}).get('ativo', True))
+    if not usa:
         cfg['qase'] = {'ativo': False}
         for p in cfg['projetos']:
             p['qase'] = False
@@ -159,8 +214,9 @@ def passo_qase(cfg, env):
                 print(f'    {c:12} {t}')
         except Exception as e:
             falha(f'o Qase recusou o token ou está fora do ar ({e})')
-    print('\n  Para cada projeto do Jira, o código do projeto no Qase (vazio = esse projeto não usa Qase).')
-    print('  Os casos se ligam às histórias pela chave do Jira no começo do título: "[ABC-12] Login ...".')
+    print('\n  Para cada projeto, o código do projeto no Qase (vazio = esse projeto não usa Qase).')
+    if C.usa_jira(cfg):
+        print('  Os casos se ligam às histórias pela chave do Jira no começo do título: "[ABC-12] Login ...".')
     for p in cfg['projetos']:
         padrao = p.get('qase') if isinstance(p.get('qase'), str) else (p['chave'] if p['chave'] in codigos else '')
         c = pergunta(f'     {p["chave"]} → código no Qase', padrao).upper()
@@ -205,7 +261,8 @@ NOME_AMB = {'develop': 'Desenvolvimento', 'development': 'Desenvolvimento', 'dev
 def passo_git(cfg, env, repos):
     titulo(4, 'Git: esteira de deploy (opcional)', 'Mostra em qual ambiente está o código de cada tarefa, pela chave do Jira\n'
            'nos commits e nos nomes de branch. Usa o Git e as credenciais que já estão na sua máquina.')
-    if not sim('Ligar a análise de deploy?', any((repos.get(p['chave']) or {}).get('repos') for p in cfg['projetos'])):
+    usa = QUER['git'] if 'git' in QUER else sim('Ligar a análise de deploy?', any((repos.get(p['chave']) or {}).get('repos') for p in cfg['projetos']))
+    if not usa:
         for p in cfg['projetos']:
             repos[p['chave']] = {'ambientes': [], 'repos': []}
         info('deploy desligado: a área some do menu')
@@ -305,7 +362,7 @@ def main():
     if cfg and not so and not sim('\nJá existe uma configuração. Revisar passo a passo (os valores atuais viram sugestão)?', True):
         print('Nada mudou. Para refazer só uma parte: py iniciar.py --so <jira|qase|fluxo|git|automacao|publicacao>')
         return 0
-    if so and so != 'jira' and not cfg.get('projetos'):
+    if so and so not in ('jira', 'projetos', 'fontes') and not cfg.get('projetos'):
         sys.exit('Configure o Jira primeiro: py iniciar.py')
     cfg.setdefault('titulo', 'Painel de Qualidade')
     cfg.setdefault('areas', {'tarefas': True, 'manual': False, 'codereview': False})
@@ -315,14 +372,36 @@ def main():
     repos = C.ler_json(REPOS, {})
     regras = C.ler_json(REGRAS, {'_leia': 'Decisões de QA por projeto (ver exemplo/regras.json e o README).'})
 
-    for s in [so] if so else SECOES:
-        if s == 'jira': passo_jira(cfg, env)
+    PLANO[:] = [so] if so else ['fontes']
+    i = 0
+    while i < len(PLANO):
+        s = ETAPA[0] = PLANO[i]
+        i += 1
+        if s == 'fontes':
+            passo_fontes(cfg, env, repos)
+            if not so:  # só os passos do que foi escolhido; publicação sempre (é opcional e só pergunta)
+                PLANO[1:] = (['jira'] if QUER['jira'] else ['projetos']) + (['qase'] if QUER['qase'] else []) \
+                    + (['fluxo'] if QUER['jira'] else []) + (['git'] if QUER['git'] else []) \
+                    + (['automacao'] if QUER['automacao'] else []) + ['publicacao']
+        elif s == 'projetos': passo_projetos(cfg, env)
+        elif s == 'jira': passo_jira(cfg, env)
         elif s == 'qase': passo_qase(cfg, env)
         elif s == 'fluxo': passo_fluxo(cfg, env, regras)
         elif s == 'git': passo_git(cfg, env, repos)
         elif s == 'automacao': passo_automacao(cfg, env)
         elif s == 'publicacao': passo_publicacao(cfg, env)
 
+    if QUER:
+        if not QUER['qase']:
+            cfg['qase'] = {'ativo': False}
+            for p in cfg['projetos']:
+                p['qase'] = False
+        if not QUER['git']:
+            for p in cfg['projetos']:
+                repos[p['chave']] = {'ambientes': [], 'repos': []}
+        if not QUER['automacao']:
+            for p in cfg['projetos']:
+                p['modulos'] = [m for m in p.get('modulos', []) if m != 'automacao']
     gravar_env(env)  # antes de gravar o resto: cancelar aqui não deixa configuração pela metade
     cfg['_leia'] = 'Configuração do painel (README, "O painel.config.json"). Refaça uma parte com py iniciar.py --so <parte>.'
     json.dump(cfg, open(CONFIG, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

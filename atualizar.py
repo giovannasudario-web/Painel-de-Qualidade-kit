@@ -32,17 +32,16 @@ def main():
     cfg = json.load(open(os.path.join(RAIZ, 'painel.config.json'), encoding='utf-8'))
 
     if '--so-montar' not in args:
-        # Jira: 2 = nada mudou desde a ultima coleta; segue para montar mesmo assim.
-        if os.environ.get('JIRA_EMAIL') and os.environ.get('JIRA_TOKEN'):
+        # Cada ferramenta é opcional: só coleta o que o time ligou no iniciar.py.
+        if not config.usa_jira(cfg):
+            print('\n== Jira: desligado no painel.config.json')
+        elif os.environ.get('JIRA_EMAIL') and os.environ.get('JIRA_TOKEN'):
+            # 2 = nada mudou desde a ultima coleta; segue para montar mesmo assim.
             rodar('coleta_jira.py', *(['--tudo'] if '--tudo' in args or not os.path.isdir(os.path.join(RAIZ, 'dados', 'jira')) else []), ok=(0, 2))
             rodar('consol.py')
             rodar('prep.py')
-        elif not os.path.exists(os.path.join(RAIZ, 'dados', 'data.json')):
-            rodar('build.py')  # painel vazio, com o passo a passo
-            sys.exit('\nAinda nao ha nenhuma coleta do Jira e faltam as credenciais. Rode py iniciar.py (ou py iniciar.py --so jira).\n'
-                     'Token: id.atlassian.com > Gerenciar conta > Seguranca > Tokens de API.')
         else:
-            print('\n== Jira: sem credenciais (py iniciar.py --so jira); ficam os dados da ultima coleta.')
+            print('\n== Jira: sem credenciais (py iniciar.py --so jira); ficam os dados da ultima coleta, se houver.')
 
         usa_qase = (cfg.get('qase') or {}).get('ativo') is not False and any(p.get('qase') is not False for p in cfg['projetos'])
         if usa_qase and os.environ.get('QT'):
@@ -59,9 +58,9 @@ def main():
         rodar('playwright_para_auto.py', os.path.abspath(args[args.index('--automacao') + 1]))
 
     rodar('build.py')
-    if not os.path.exists(os.path.join(RAIZ, 'dados', 'data.json')):
-        sys.exit('\nO painel abriu vazio: ainda nao ha dados do Jira. Rode py atualizar.py (sem --so-montar) com as credenciais\n'
-                 'configuradas (py iniciar.py --so jira).')
+    if not config.tem_dados(cfg):
+        sys.exit('\nO painel abriu vazio: nenhuma das ferramentas ligadas trouxe dados ainda. Confira o que falta com\n'
+                 'py verificar.py e as credenciais com py iniciar.py --so <jira|qase|git|automacao>.')
     print(f'\nPronto. Abra {os.path.join(RAIZ, "painel-qualidade.html")} no navegador, ou publique com: py publicar.py')
     return 0
 

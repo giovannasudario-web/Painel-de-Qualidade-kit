@@ -1285,7 +1285,7 @@ function renderHead(F){
   const autoData=(A.dados?.quando||'').slice(0,10);
   $('fontesRow').hidden=!usa.length;
   $('fontesRow').innerHTML='<span class="fontes-l">Dados de</span>'+[['jira',SNAPSHOT],['qase',QSNAP],['auto',autoData],['git',GSNAP]]
-    .filter(([f,dt])=>dt&&usa.includes(f)&&(f!=='auto'||mod('automacao'))&&(f!=='git'||(GIT[S.proj]?.ambientes||[]).length))
+    .filter(([f,dt])=>dt&&usa.includes(f)&&(f!=='auto'||mod('automacao'))&&(f!=='jira'||!SEM_JIRA)&&(f!=='git'||(GIT[S.proj]?.ambientes||[]).length))
     .sort((a,b)=>usa.indexOf(a[0])-usa.indexOf(b[0]))
     .map(([f,dt])=>{const n=days(dt,hoje),velho=n>7,txt=n===0?'hoje':n===1?'há 1 dia':`há ${n} dias`;
       return `<span role="listitem" class="fonte${velho?' velha':''}" title="${esc(FONTES[f].acao)}"><b>${FONTES[f].nome}</b> ${brDate(dt).slice(0,5)} · ${txt}</span>`}).join('');
@@ -2056,7 +2056,8 @@ function renderQase(){
   const q=QP();const code=S.proj;
   const stories=qStories();
   const keys=new Set(stories.map(s=>s.k));
-  const cases=q.cases.filter(c=>keys.has(c.k));
+  /* sem Jira não há história para recortar: valem todos os casos do projeto no Qase */
+  const cases=SEM_JIRA?q.cases:q.cases.filter(c=>keys.has(c.k));
   const sm=qCaseSummary(cases);
   const covered=stories.filter(s=>q.byKey[s.k]);
   const doneStories=stories.filter(s=>s.sc==='done'), doneCovered=doneStories.filter(s=>q.byKey[s.k]);
@@ -2069,13 +2070,14 @@ function renderQase(){
   const nunca=sm.n-sm.exec;
   const tot=sm.n||1;
   $('qKpis').innerHTML=
+    (SEM_JIRA?kpi('Casos no projeto',fmt(cases.length),{sub:`${fmt(q.runs.length)} execuções no Qase`}):
     kpi('Cobertura de histórias',pct(covered.length,stories.length).toLocaleString('pt-BR'),{un:'%',sub:stories.length-covered.length?`${fmt(stories.length-covered.length)} de ${fmt(stories.length)} histórias sem casos`:`Todas as ${fmt(stories.length)} histórias têm casos`,
-      barra:`<i style="width:${pct(covered.length,stories.length)}%;background:var(--primary)"></i>`})+
+      barra:`<i style="width:${pct(covered.length,stories.length)}%;background:var(--primary)"></i>`}))+
     kpi('Nunca rodaram',fmt(nunca),{cor:nunca?'var(--warn)':'',sub:`${pct(nunca,sm.n).toLocaleString('pt-BR')}% dos ${fmt(sm.n)} casos · ${fmt(sm.exec)} já rodaram`,
       barra:`<i style="width:${pct(sm.exec,sm.n)}%;background:var(--secondary)"></i>`})+
     kpi('Aprovação',judged?pct(sm.passed,judged).toLocaleString('pt-BR'):'—',{un:judged?'%':'',cor:judged&&sm.passed/judged<.9?'var(--warn)':'',
       sub:sm.failed?`${sm.failed} falha${sm.failed>1?'s':''} na última execução`:'Nenhuma falha na última execução',dica:'Último resultado de cada caso, sem contar pulados'})+
-    kpi('Bugs abertos no Jira',fmt(bugsJira.length),{cor:bugsJira.length?'var(--err-strong)':'',sub:`no filtro · ${openDef?`${openDef} defeito${openDef>1?'s':''} aberto${openDef>1?'s':''} no Qase`:'nenhum defeito aberto no Qase'}`,dica:`${q.defects.length} defeitos registrados no Qase; o time registra bug no Jira${lastRun?` · último run em ${brDate(lastRun.s)}`:''}`});
+    (SEM_JIRA?kpi('Defeitos abertos no Qase',fmt(openDef),{cor:openDef?'var(--err-strong)':'',sub:`${fmt(q.defects.length)} registrados no Qase`}):kpi('Bugs abertos no Jira',fmt(bugsJira.length),{cor:bugsJira.length?'var(--err-strong)':'',sub:`no filtro · ${openDef?`${openDef} defeito${openDef>1?'s':''} aberto${openDef>1?'s':''} no Qase`:'nenhum defeito aberto no Qase'}`,dica:`${q.defects.length} defeitos registrados no Qase; o time registra bug no Jira${lastRun?` · último run em ${brDate(lastRun.s)}`:''}`}));
 
   /* Execução aberta há mais de 7 dias sem nenhum resultado: esquecida no Qase, e cada uma
      soma casos "aguardando" que ninguém vai rodar. */
@@ -3481,11 +3483,19 @@ const slugAtual=()=>temVersao(S.proj)?PROJ[S.proj].slug+'-'+(S.ver||'tudo'):PROJ
 function gravarHash(novo){const h='#'+slugAtual()+'/'+VIEW;if(location.hash===h)return;try{history[novo?'pushState':'replaceState'](null,'',h)}catch(e){}}
 /* Área desligada para o projeto atual: guia desligada em "areas", projeto sem Qase, módulo
    (automacao, layout) fora do projeto ou projeto sem esteira no repos.json. */
-const AREA_DESLIGADA = v => ({manual:!CFG.areas?.manual, tarefas:!CFG.areas?.tarefas, codereview:!CFG.areas?.codereview,
+/* O Jira também é opcional: um time pode ligar só o Qase, só os testes ou só o Git. */
+const SEM_JIRA = CFG.jira?.ativo===false;
+const AREA_DESLIGADA = v => ({jira:SEM_JIRA, itens:SEM_JIRA, fluxo:SEM_JIRA,
+  manual:!CFG.areas?.manual, tarefas:!CFG.areas?.tarefas, codereview:!CFG.areas?.codereview,
   depara:!CFG.areas?.depara, qase:CFG.qase?.ativo===false||!PROJ[S.proj]?.qase, auto:!mod('automacao'), layout:!mod('layout'),
   deploy:!(GIT[S.proj]?.ambientes||[]).length})[v]||false;
+/* Primeira área com algo para mostrar no projeto atual: é para lá que vai quem abre uma área desligada. */
+const primeiraArea = () => ['jira','qase','auto','deploy','layout','tarefas','manual','codereview'].find(a=>!AREA_DESLIGADA(a))||'jira';
 function esconderDesligadas(){
   document.querySelectorAll('.nav [data-view]').forEach(b=>{b.hidden=AREA_DESLIGADA(b.dataset.view)});
+  /* sem Jira não há histórias: cobertura por épico e histórias sem casos saem da área do Qase */
+  ['covCard','gapCard'].forEach(id=>{const c=document.getElementById(id);if(c)c.hidden=SEM_JIRA;
+    document.querySelectorAll(`.nav [data-anchor="${id}"]`).forEach(b=>{if(SEM_JIRA)b.hidden=true})});
   document.querySelectorAll('.nav .nav-sub').forEach(s=>{s.hidden=![...s.children].some(c=>!c.hidden)});
   /* titulo de grupo sem nenhum item visivel embaixo some junto */
   document.querySelectorAll('.nav .nav-g').forEach(g=>{let el=g.nextElementSibling,vis=false;
@@ -3493,7 +3503,7 @@ function esconderDesligadas(){
     g.hidden=!vis});
 }
 function showView(v,anchor,foco){
-  if(AREA_DESLIGADA(v))v='jira';
+  if(AREA_DESLIGADA(v))v=primeiraArea();
   if(EM_OBRAS.has(v))return avisar(`${VIEWS[v]}: em desenvolvimento, a área ainda não abre.`);
   const mudou=VIEW!==v;
   VIEW=v;store.set('qa-view',v);gravarHash(foco&&mudou);
@@ -3574,7 +3584,7 @@ function rotularMenu(){
     b.setAttribute('aria-label',(b.dataset.tip||'')+(n?`: ${n}${c.title?' '+c.title:''}`:''));
   });
 }
-function setProj(p,novo){S=defaults(p);store.set('qa-proj',p);gravarHash(novo);buildFilters();render();if(AREA_DESLIGADA(VIEW))showView('jira')}
+function setProj(p,novo){S=defaults(p);store.set('qa-proj',p);gravarHash(novo);buildFilters();render();if(AREA_DESLIGADA(VIEW))showView(primeiraArea())}
 function update(){S.limit=25;buildFilters();render();avisar(`${fmt(filtered().length)} itens no filtro`)}
 function temaAtual(){const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;$('themeAtual').textContent=dark?': escuro (mudar para claro)':': claro (mudar para escuro)';return dark}
 

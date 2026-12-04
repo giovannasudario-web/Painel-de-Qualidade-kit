@@ -48,10 +48,14 @@ def main():
           'rode py iniciar.py e aceite gravar o .env')
 
     secao('Jira')
-    site = C.site_jira(cfg)
+    if not C.usa_jira(cfg):
+        linha('off', 'desligado (o painel mostra só as outras ferramentas ligadas)')
+    site = C.site_jira(cfg) if C.usa_jira(cfg) else ''
     email, token = os.environ.get('JIRA_EMAIL'), os.environ.get('JIRA_TOKEN')
-    linha('ok' if site else 'x', f'site: {site or "não configurado"}', 'rode py iniciar.py --so jira')
-    linha('ok' if email and token else 'x', 'JIRA_EMAIL e JIRA_TOKEN definidos' if email and token else 'faltam JIRA_EMAIL e/ou JIRA_TOKEN',
+    if C.usa_jira(cfg):
+        linha('ok' if site else 'x', f'site: {site or "não configurado"}', 'rode py iniciar.py --so jira')
+    if C.usa_jira(cfg):
+        linha('ok' if email and token else 'x', 'JIRA_EMAIL e JIRA_TOKEN definidos' if email and token else 'faltam JIRA_EMAIL e/ou JIRA_TOKEN',
           'rode py iniciar.py --so jira (o token sai de id.atlassian.com > Segurança > Tokens de API)')
     if site and email and token and not SEM_REDE:
         auth = {'Authorization': 'Basic ' + base64.b64encode(f'{email}:{token}'.encode()).decode()}

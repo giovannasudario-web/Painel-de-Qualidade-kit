@@ -3,6 +3,8 @@
 ## Próxima versão
 
 - O repositório não traz mais dados de exemplo: quem clona recebe o painel vazio, com o passo a passo e o próximo comando, e insere os dados do próprio time. Os dados fictícios viraram ferramenta de quem mantém o kit (`py exemplo/gerar_exemplo.py`, fora do Git).
+- **Todas as ferramentas são opcionais**, o Jira inclusive: o `iniciar.py` começa mostrando o que cada uma acrescenta e segue só os passos do que a pessoa escolher. Sem o Jira, os projetos são cadastrados à mão e o painel abre na primeira área com dados (o Qase mostra todos os casos e os defeitos do próprio Qase).
+- Tela inicial nova: arte com o painel e as quatro ferramentas, o estado de cada uma (com dados, ligada, opcional), o que acrescenta, do que precisa e o comando para ligar.
 - `publicar.py` não publica o painel enquanto não houver dados do time.
 - `verificar.py` avisa quando o painel montado ainda é o vazio ou o de exemplo.
 - Textos genéricos na análise de deploy e na escrita de tarefas; `build.py` escreve em UTF-8 no terminal do Windows.

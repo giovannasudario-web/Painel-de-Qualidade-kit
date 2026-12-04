@@ -14,6 +14,8 @@ Publica de uma pasta temporaria, so com os arquivos liberados: o painel, o proxy
 import os, re, shutil, subprocess, sys, tempfile
 
 RAIZ = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(RAIZ, 'painel-fonte'))
+import config  # noqa: E402
 sys.stdout.reconfigure(encoding='utf-8')
 ARQUIVOS = ['painel-qualidade.html', 'proxy.js', 'vercel.json', 'package.json', 'package-lock.json', '.vercelignore']
 NPX = 'npx.cmd' if os.name == 'nt' else 'npx'
@@ -24,7 +26,7 @@ def main():
     if r.returncode:
         sys.exit('A montagem falhou; nada foi publicado.')
     # O painel vazio (sem dados do time) não vai para a internet.
-    if not os.path.exists(os.path.join(RAIZ, 'dados', 'data.json')):
+    if not config.tem_dados(config.carregar()):
         sys.exit('Ainda nao ha dados do time: rode py atualizar.py antes de publicar. Nada foi publicado.')
     projeto = os.path.join(RAIZ, '.vercel', 'project.json')
     if not os.path.exists(projeto):

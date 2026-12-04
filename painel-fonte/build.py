@@ -21,7 +21,8 @@ SAIDA = os.path.abspath(sys.argv[sys.argv.index('--saida') + 1]) if '--saida' in
 
 # O repositório não traz dado nenhum: até a pessoa configurar e fazer a primeira coleta, o painel
 # é uma página vazia com o passo a passo (painel-fonte/vazio.py), em vez de um erro.
-if not os.path.exists(C.CONFIG) or not os.path.exists(os.path.join(C.DADOS, 'data.json')):
+_cfg_previa = C.ler_json(C.CONFIG, None)
+if _cfg_previa is None or not _cfg_previa.get('projetos') or not C.tem_dados(_cfg_previa):
     if '--exemplo' in sys.argv:
         sys.exit('Os dados de exemplo nao vem no repositorio. Para testar o kit, gere com: py exemplo/gerar_exemplo.py')
     import vazio
@@ -108,7 +109,7 @@ if areas.get('codereview'):
     tpl = open(f, encoding='utf-8').read().replace('\r\n', '\n') if os.path.exists(f) else ''
 
 titulo = cfg.get('titulo') or 'Painel de Qualidade'
-marca = ' · '.join(x for x in [cfg.get('organizacao'), 'Jira', 'Qase' if qase_ativo else ''] if x)
+marca = ' · '.join(x for x in [cfg.get('organizacao'), 'Jira' if C.usa_jira(cfg) else '', 'Qase' if qase_ativo else ''] if x)
 botoes = '\n      '.join(
     f'<button type="button" id="p-{esc(p["chave"])}" data-proj="{esc(p["chave"])}">{esc(p.get("nome") or p["chave"])}'
     f'<span class="k">{esc(p["chave"])}</span></button>' for p in cfg['projetos'])
@@ -122,7 +123,7 @@ trocas = [
     ('/*CODEREVIEW*/', js(cr)),
     ('/*PRTPL*/', js(tpl)),
     ('/*CSS*/', ler('estilo-apple.css')),
-    ('/*DATA*/', dado('data.json', {})),
+    ('/*DATA*/', dado('data.json', {'rows': [], 'epics': {}, 'sprints': {}})),  # Jira desligado: lista vazia
     ('/*QASE*/', dado('qase.json', {}) if qase_ativo else '{}'),
     ('/*AUTO*/', dado_mascarado('auto.json', {})),
     ('/*LAYOUT*/', dado_mascarado('layout.json', {})),

@@ -52,6 +52,30 @@ def carregar():
     return cfg
 
 
+def usa_jira(cfg):
+    """O Jira é opcional: um time pode ligar só o Qase, só os testes ou só o Git."""
+    return (cfg.get('jira') or {}).get('ativo', True) is not False
+
+
+def usa_git(cfg, raiz=None):
+    repos = ler_json(os.path.join(raiz or RAIZ, 'repos.json'), {})
+    return any((v or {}).get('repos') for k, v in repos.items() if not k.startswith('_'))
+
+
+def tem_dados(cfg):
+    """Há dado de alguma fonte ligada? Sem nenhum, o painel é a página vazia com o passo a passo."""
+    fontes = []
+    if usa_jira(cfg):
+        fontes.append('data.json')
+    if qase_de(cfg):
+        fontes.append('qase.json')
+    if any('automacao' in (p.get('modulos') or []) for p in cfg.get('projetos', [])):
+        fontes.append('auto.json')
+    if usa_git(cfg):
+        fontes.append('git.json')
+    return any(os.path.exists(os.path.join(DADOS, f)) for f in fontes)
+
+
 def projetos(cfg):
     return [p['chave'] for p in cfg['projetos']]
 

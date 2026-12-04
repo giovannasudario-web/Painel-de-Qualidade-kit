@@ -12,7 +12,7 @@ import config as C  # noqa: E402
 
 sys.stdout.reconfigure(encoding='utf-8')
 cfg = C.carregar()
-J = json.load(open(os.path.join(C.DADOS, 'data.json'), encoding='utf-8'))
+J = C.ler_json(os.path.join(C.DADOS, 'data.json'), {'rows': []})  # sem Jira: os casos aparecem sem ligar às histórias
 jk = {r[0]: r for r in J['rows']}
 OUT = {}
 for chave in C.qase_de(cfg):

@@ -27,15 +27,17 @@ cd Painel-de-Qualidade-kit
 
 Até você configurar e trazer os dados, o painel (`painel-qualidade.html`) abre vazio, mostrando o passo em que você está e o próximo comando. Para gerar essa página agora: `py painel-fonte/build.py`. Para ver como fica o painel com dados, assista ao vídeo acima.
 
-### 2. Separe as credenciais
+### 2. Escolha o que ligar e separe as credenciais
 
-| Fonte | O que pedir | Onde pegar | Obrigatório |
+**Todas as ferramentas são opcionais.** Ligue só o que o seu time usa: só o Jira, só o Qase, só os testes, só o Git ou qualquer combinação. O painel mostra só as áreas das ferramentas ligadas, e dá para ligar outra depois.
+
+| Ferramenta | O que acrescenta ao painel | O que pedir | Onde pegar |
 |---|---|---|---|
-| **Jira Cloud** | endereço do site, seu e-mail e um token de API | id.atlassian.com → Gerenciar conta → Segurança → Tokens de API | sim |
-| **Qase** | token de API e o código de cada projeto | Qase → Workspace settings → API tokens | não |
-| **Git** | URL dos repositórios e as branches que são ambiente (ex.: `develop`, `main`) | o Git da sua máquina já precisa ter acesso a eles | não |
-| **Playwright** | nada: só rodar os testes com `--reporter=json` | — | não |
-| **Publicação** | domínio do e-mail do time, uma conta na Vercel e um cliente OAuth do Google | seção [Publicar com login](#publicar-com-login) | não |
+| **Jira Cloud** | visão geral, itens, fluxo de entrega, cartão da sprint e pair testing | endereço do site, seu e-mail e um token de API | id.atlassian.com → Gerenciar conta → Segurança → Tokens de API |
+| **Qase** | casos, execuções, casos que falharam ou nunca rodaram (com o Jira, também a cobertura das histórias) | token de API e o código de cada projeto | Qase → Workspace settings → API tokens |
+| **Testes automatizados** | blocos de teste, falhas agrupadas em problemas, cobertura por critério de aceite | nada: só rodar o Playwright com `--reporter=json` | — |
+| **Git (deploy)** | em que ambiente está cada tarefa e o que entrou em cada subida | URL dos repositórios e as branches que são ambiente (ex.: `develop`, `main`) | o Git da sua máquina já precisa ter acesso a eles |
+| **Publicação** (opcional) | o painel na internet, com login pelo Google | domínio do e-mail do time, uma conta na Vercel e um cliente OAuth do Google | seção [Publicar com login](#publicar-com-login) |
 
 ### 3. Rode a configuração guiada
 
@@ -43,22 +45,23 @@ Até você configurar e trazer os dados, o painel (`painel-qualidade.html`) abre
 py iniciar.py
 ```
 
-São seis passos. O Jira e o Qase vêm primeiro, e cada passo que fala com uma ferramenta testa o acesso antes de seguir:
+O primeiro passo mostra as quatro ferramentas, o que cada uma acrescenta e do que precisa, e pergunta quais você quer ligar. Depois, o assistente segue só os passos do que você escolheu, testando cada acesso antes de seguir:
 
-1. **Jira:** valida o token, lista os projetos que a sua conta enxerga e pergunta quais entram no painel.
-2. **Qase:** valida o token, lista os projetos e liga cada um ao projeto do Jira.
-3. **Fluxo do time:** pergunta, por projeto:
+1. **O que você quer ligar:** Jira, Qase, testes automatizados e Git, um por um. Pelo menos um.
+2. **Jira** (se ligado): valida o token, lista os projetos que a sua conta enxerga e pergunta quais entram no painel. **Sem o Jira**, você só diz os códigos e os nomes dos projetos.
+3. **Qase** (se ligado): valida o token, lista os projetos e liga cada um a um projeto do painel.
+4. **Fluxo do time** (com o Jira): pergunta, por projeto:
    - se o time trabalha com sprints (liga o cartão da sprint);
    - **se faz ou não pair testing**;
    - quantos dias do fim da sprint são da QA;
    - quais status do Jira já contam como "pronto para teste".
-4. **Git:** confere se você tem acesso aos repositórios e se as branches de ambiente existem.
-5. **Automação:** pergunta em quais projetos há Playwright e quais são os perfis.
-6. **Publicação:** pede o domínio do login e os e-mails da QA.
+5. **Git** (se ligado): confere se você tem acesso aos repositórios e se as branches de ambiente existem.
+6. **Automação** (se ligada): pergunta em quais projetos há Playwright e quais são os perfis.
+7. **Publicação:** pede o domínio do login e os e-mails da QA. Pode deixar em branco para usar só localmente.
 
 No fim, ele grava a configuração e oferece guardar os tokens num arquivo `.env`, que fica só na sua máquina e está no `.gitignore`. Depois, oferece já fazer a primeira coleta.
 
-Para refazer só uma parte: `py iniciar.py --so jira` (ou `qase`, `fluxo`, `git`, `automacao`, `publicacao`).
+Para ligar outra ferramenta depois, rode só o passo dela: `py iniciar.py --so qase` (ou `jira`, `automacao`, `git`). Para refazer qualquer parte: `--so fontes`, `projetos`, `fluxo` ou `publicacao`.
 
 ### 4. Confira e atualize
 
@@ -85,7 +88,7 @@ O `atualizar.py` é o comando do dia a dia. Para pôr o painel no ar com login, 
 
 | Área | Fonte | Liga como |
 |---|---|---|
-| Visão geral, Itens, Fluxo de entrega | Jira | sempre |
+| Visão geral, Itens, Fluxo de entrega | Jira | Jira ligado (`jira.ativo`) |
 | Cartão da sprint (prazo do dev, prontos para teste, previsão) | Jira | módulo `sprint` no projeto |
 | Pair testing (pacote da sprint, data sugerida para cada história) | Jira | módulo `pair` no projeto, junto com o `sprint` |
 | Testes no Qase (cobertura, lacunas, execuções) | Qase | `qase.ativo` e `qase` no projeto |
