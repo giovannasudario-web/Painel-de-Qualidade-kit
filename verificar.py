@@ -130,8 +130,10 @@ def main():
     tem_dados = os.path.exists(os.path.join(C.DADOS, 'data.json'))
     linha('ok' if tem_dados else 'aviso', f'última coleta do Jira: {fontes.get("jira")}' if tem_dados else 'nenhuma coleta ainda', 'rode py atualizar.py')
     html = os.path.join(RAIZ, 'painel-qualidade.html')
-    exemplo = os.path.exists(html) and 'name="painel-origem" content="exemplo"' in open(html, encoding='utf-8', errors='ignore').read(3000)
-    if exemplo:
+    cabeca = open(html, encoding='utf-8', errors='ignore').read(3000) if os.path.exists(html) else ''
+    if 'name="painel-origem" content="vazio"' in cabeca:
+        linha('aviso', 'o painel-qualidade.html ainda é o painel vazio (sem dados do time)', 'rode py atualizar.py')
+    elif 'name="painel-origem" content="exemplo"' in cabeca:
         linha('aviso', 'o painel-qualidade.html montado é o de exemplo (dados fictícios)', 'rode py atualizar.py para montar o painel do seu time')
     else:
         linha('ok' if os.path.exists(html) else 'aviso', 'painel-qualidade.html montado' if os.path.exists(html) else 'painel ainda não montado', 'rode py atualizar.py')

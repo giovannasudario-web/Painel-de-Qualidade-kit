@@ -1,5 +1,12 @@
 # Versões
 
+## Próxima versão
+
+- O repositório não traz mais dados de exemplo: quem clona recebe o painel vazio, com o passo a passo e o próximo comando, e insere os dados do próprio time. Os dados fictícios viraram ferramenta de quem mantém o kit (`py exemplo/gerar_exemplo.py`, fora do Git).
+- `publicar.py` não publica o painel enquanto não houver dados do time.
+- `verificar.py` avisa quando o painel montado ainda é o vazio ou o de exemplo.
+- Textos genéricos na análise de deploy e na escrita de tarefas; `build.py` escreve em UTF-8 no terminal do Windows.
+
 ## v1.0.0 · 03/12/2026
 
 Primeira versão do kit do Painel de Qualidade: qualquer time de QA monta o próprio painel a partir do Jira, sem mexer no código.

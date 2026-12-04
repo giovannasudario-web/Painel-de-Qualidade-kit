@@ -15,7 +15,7 @@ Tudo o que é de um time fica em três arquivos de configuração, que o QA pree
 **Validação:**
 
 - O kit foi montado com dados reais de dois projetos em produção e comparado, área por área, com o painel de onde ele nasceu. Os números ficaram iguais nas 32 telas, sem erro de JavaScript.
-- Os dados fictícios de `exemplo/` passam por todo o fluxo de coleta, com um Jira em inglês. Rode `py exemplo/gerar_exemplo.py`.
+- Dados fictícios gerados por `py exemplo/gerar_exemplo.py` passam por todo o fluxo de coleta, com um Jira em inglês. Eles nunca vão para o repositório: quem clona recebe o painel vazio.
 
 ## O que já está pronto
 
@@ -39,7 +39,7 @@ Tudo o que é de um time fica em três arquivos de configuração, que o QA pree
   - `iniciar.py` faz as perguntas e grava a configuração.
   - `atualizar.py` coleta e monta.
   - `publicar.py` publica na Vercel.
-  - `build.py --exemplo` mostra o painel com dados fictícios.
+  - Antes da configuração e da primeira coleta, o painel abre vazio, com o passo a passo e o próximo comando.
 - **Skills do Claude Code** (`skills/`): escrita de tarefas do Jira, code review e descrição de PR, com instaladores.
 
 ## O que falta
@@ -58,7 +58,7 @@ Tudo o que é de um time fica em três arquivos de configuração, que o QA pree
 
 | # | Item | Por quê |
 |---|---|---|
-| 6 | **Testes automáticos do kit** e uma GitHub Action que monta o exemplo e roda os testes a cada PR | Hoje a verificação é manual, com o navegador |
+| 6 | **Testes automáticos do kit** e uma GitHub Action que gera os dados fictícios, monta o painel e roda os testes a cada PR | Hoje a verificação é manual, com o navegador |
 | 7 | **Atualização agendada** (GitHub Action com os tokens nos secrets do repositório do time) | Sem ela, alguém precisa rodar `atualizar.py` |
 | 8 | **Jira Server / Data Center** | O kit usa a API do Jira Cloud (v3). Instâncias locais usam a v2 e outro login |
 | 9 | **Login Microsoft (Entra ID)**, além do Google | Útil para times cujo e-mail de trabalho é Microsoft |

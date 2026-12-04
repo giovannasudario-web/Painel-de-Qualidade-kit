@@ -14,19 +14,18 @@ Tudo o que é do seu time fica em três arquivos JSON na raiz do kit. O código 
 
 ## Primeiros passos: ligue o painel às ferramentas do seu time
 
-O repositório não traz dado de ninguém. Depois de clonar, você liga o painel ao **seu** Jira e, se quiser, ao **seu** Qase, ao **seu** Git e aos **seus** testes. O `iniciar.py` conduz essa configuração e testa cada acesso na hora.
+O repositório não traz dado nenhum, nem fictício. O painel começa vazio, e você insere os dados do **seu** time: liga o painel ao **seu** Jira e, se quiser, ao **seu** Qase, ao **seu** Git e aos **seus** testes. O `iniciar.py` conduz essa configuração e testa cada acesso na hora.
 
 **Você precisa de:** Python 3.10 ou mais novo (no macOS e no Linux, use `python3` no lugar de `py`) e Git. Node.js só é necessário para publicar.
 
-### 1. Clone e veja o painel de exemplo
+### 1. Clone o repositório
 
 ```bash
-git clone <endereço deste repositório>
-cd <pasta do repositório>
-py painel-fonte/build.py --exemplo
+git clone https://github.com/giovannasudario-web/Painel-de-Qualidade-kit.git
+cd Painel-de-Qualidade-kit
 ```
 
-Abra o `painel-qualidade.html` no navegador. Ele mostra dois projetos fictícios, para você conhecer as áreas antes de configurar.
+Até você configurar e trazer os dados, o painel (`painel-qualidade.html`) abre vazio, mostrando o passo em que você está e o próximo comando. Para gerar essa página agora: `py painel-fonte/build.py`. Para ver como fica o painel com dados, assista ao vídeo acima.
 
 ### 2. Separe as credenciais
 
@@ -99,7 +98,7 @@ Uma área sem dado no projeto escolhido sai do menu. Por exemplo, um projeto sem
 
 ## O `painel.config.json`
 
-O `iniciar.py` cria este arquivo. Há um exemplo completo em `exemplo/painel.config.json`.
+O `iniciar.py` cria este arquivo. Há um modelo completo em `exemplo/painel.config.json`.
 
 ```jsonc
 {
@@ -147,7 +146,7 @@ O `iniciar.py` cria este arquivo. Há um exemplo completo em `exemplo/painel.con
 
 ### `regras.json`: decisões de QA
 
-Fica por projeto e tem exemplo em `exemplo/regras.json`:
+Fica por projeto e tem modelo em `exemplo/regras.json`:
 
 - **`prontoParaTeste`:** status que contam como "pronto para teste" além da categoria Concluído do Jira (ex.: `["Em Teste", "Code Review"]`). O cartão da sprint e o pair testing usam esse "pronto".
 - **`fechado`:** status em que a história já não pede pair testing. Sem a lista, valem `Fechada`, `Fechado` e `Closed`.
@@ -217,7 +216,7 @@ painel-fonte/
   coleta_git.py       Git → dados/git.json
   playwright_para_auto.py   relatório do Playwright → dados/auto.json
   proxy.base.js       login (Google) e rotas da publicação; o build gera o proxy.js
-exemplo/              configuração e dados fictícios; gerar_exemplo.py refaz tudo
+exemplo/              modelos de configuração; gerar_exemplo.py cria dados fictícios para testar o kit (fora do Git)
 skills/               skills do Claude Code (escrita de tarefas, code review, descrição de PR)
 docs/                 análise do que falta e a prévia do vídeo (o vídeo fica anexado à Release)
 video/                fonte do vídeo (Remotion): captura.cjs → narracao.mjs → npm run render
@@ -234,6 +233,15 @@ A lista completa, com prioridade e esforço, está em [docs/ANALISE.md](docs/ANA
 - A área de testes de layout × Figma (`layout`) espera o `dados/layout.json` gerado por uma suíte própria. Ela fica desligada até existir.
 - A área de automação mostra a última execução convertida. Rodar os testes pelo painel exige um executor local, que não faz parte do kit.
 - O texto da skill de escrita de tarefas está no `template.html` (procure por `tfSkillFonte`). Adapte ao seu time.
+
+## Para quem mantém o kit
+
+Para testar mudanças no kit ou refazer o vídeo sem usar dados de um time, gere os dados fictícios. Eles ficam só na sua máquina: a pasta `exemplo/dados/` está no `.gitignore`.
+
+```bash
+py exemplo/gerar_exemplo.py          # dois projetos fictícios, Jira em inglês, Qase, Playwright e Git
+py painel-fonte/build.py --exemplo   # painel com esses dados (datas trazidas para hoje)
+```
 
 ## Versões e licença
 

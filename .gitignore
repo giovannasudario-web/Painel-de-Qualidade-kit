@@ -20,3 +20,7 @@ exemplo/entrada/
 
 # Vídeos ficam anexados à Release, nunca no repositório (o clone precisa ser leve)
 *.mp4
+
+# Dados fictícios de teste (gerados por exemplo/gerar_exemplo.py): só na máquina de quem mantém o kit.
+# Quem clona recebe o painel vazio e insere os dados do próprio time.
+exemplo/dados/

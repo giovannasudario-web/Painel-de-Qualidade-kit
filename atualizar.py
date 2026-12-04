@@ -38,9 +38,9 @@ def main():
             rodar('consol.py')
             rodar('prep.py')
         elif not os.path.exists(os.path.join(RAIZ, 'dados', 'data.json')):
+            rodar('build.py')  # painel vazio, com o passo a passo
             sys.exit('\nAinda nao ha nenhuma coleta do Jira e faltam as credenciais. Rode py iniciar.py (ou py iniciar.py --so jira).\n'
-                     'Token: id.atlassian.com > Gerenciar conta > Seguranca > Tokens de API.\n'
-                     'Para ver o painel antes disso, com dados ficticios: py painel-fonte/build.py --exemplo')
+                     'Token: id.atlassian.com > Gerenciar conta > Seguranca > Tokens de API.')
         else:
             print('\n== Jira: sem credenciais (py iniciar.py --so jira); ficam os dados da ultima coleta.')
 
@@ -58,10 +58,10 @@ def main():
     if '--automacao' in args:
         rodar('playwright_para_auto.py', os.path.abspath(args[args.index('--automacao') + 1]))
 
-    if not os.path.exists(os.path.join(RAIZ, 'dados', 'data.json')):
-        sys.exit('\nAinda nao ha dados do Jira para montar o painel. Rode py atualizar.py (sem --so-montar) com as credenciais\n'
-                 'configuradas (py iniciar.py --so jira). Para ver o painel com dados ficticios: py painel-fonte/build.py --exemplo')
     rodar('build.py')
+    if not os.path.exists(os.path.join(RAIZ, 'dados', 'data.json')):
+        sys.exit('\nO painel abriu vazio: ainda nao ha dados do Jira. Rode py atualizar.py (sem --so-montar) com as credenciais\n'
+                 'configuradas (py iniciar.py --so jira).')
     print(f'\nPronto. Abra {os.path.join(RAIZ, "painel-qualidade.html")} no navegador, ou publique com: py publicar.py')
     return 0
 

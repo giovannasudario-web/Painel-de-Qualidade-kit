@@ -1,7 +1,7 @@
 """Monta o painel: template.html + painel.config.json + dados/ -> painel-qualidade.html.
 
     py painel-fonte/build.py              # com a sua configuracao e os seus dados
-    py painel-fonte/build.py --exemplo    # com os dados ficticios de exemplo/
+    py painel-fonte/build.py --exemplo    # so para quem mantem o kit: dados ficticios (py exemplo/gerar_exemplo.py)
     py painel-fonte/build.py --saida X.html   # grava em outro lugar (o proxy.js vai junto)
 
 Tambem grava o proxy.js (login da publicacao) com a configuracao embutida: o middleware
@@ -17,8 +17,20 @@ if '--exemplo' in sys.argv:
     os.environ['PAINEL_RAIZ'] = os.path.join(os.path.dirname(AQUI), 'exemplo')
 import config as C  # noqa: E402  (depois de escolher a raiz)
 
-cfg = C.carregar()
 SAIDA = os.path.abspath(sys.argv[sys.argv.index('--saida') + 1]) if '--saida' in sys.argv else os.path.join(C.KIT, 'painel-qualidade.html')
+
+# O repositório não traz dado nenhum: até a pessoa configurar e fazer a primeira coleta, o painel
+# é uma página vazia com o passo a passo (painel-fonte/vazio.py), em vez de um erro.
+if not os.path.exists(C.CONFIG) or not os.path.exists(os.path.join(C.DADOS, 'data.json')):
+    if '--exemplo' in sys.argv:
+        sys.exit('Os dados de exemplo nao vem no repositorio. Para testar o kit, gere com: py exemplo/gerar_exemplo.py')
+    import vazio
+    open(SAIDA, 'w', encoding='utf-8').write(vazio.pagina(C))
+    proximo = 'py iniciar.py' if not os.path.exists(C.CONFIG) else 'py atualizar.py'
+    print(f'painel vazio montado em {SAIDA}: ainda sem dados do time. Proximo passo: {proximo}')
+    sys.exit(0)
+
+cfg = C.carregar()
 
 
 def ler(n): return open(os.path.join(AQUI, n), encoding='utf-8').read()
@@ -71,9 +83,6 @@ def dado_mascarado(nome, padrao):
 def raiz(nome, padrao): return deslocar(js(C.ler_json(os.path.join(C.RAIZ, nome), padrao)))
 def esc(s): return str(s).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
 
-
-if not os.path.exists(os.path.join(C.DADOS, 'data.json')):
-    sys.exit(f'Falta {os.path.join(C.DADOS, "data.json")}. Rode py atualizar.py (ou use --exemplo).')
 
 fontes = C.ler_json(os.path.join(C.DADOS, 'fontes.json'), {})
 if '--exemplo' in sys.argv and fontes.get('jira'):

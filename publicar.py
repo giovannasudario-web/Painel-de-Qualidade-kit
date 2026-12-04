@@ -23,6 +23,9 @@ def main():
     r = subprocess.run([sys.executable, os.path.join(RAIZ, 'painel-fonte', 'build.py')], env={**os.environ, 'PYTHONUTF8': '1'})
     if r.returncode:
         sys.exit('A montagem falhou; nada foi publicado.')
+    # O painel vazio (sem dados do time) não vai para a internet.
+    if not os.path.exists(os.path.join(RAIZ, 'dados', 'data.json')):
+        sys.exit('Ainda nao ha dados do time: rode py atualizar.py antes de publicar. Nada foi publicado.')
     projeto = os.path.join(RAIZ, '.vercel', 'project.json')
     if not os.path.exists(projeto):
         sys.exit('Falta ligar a pasta a um projeto da Vercel. Rode uma vez: npx vercel link (detalhes no README).')
