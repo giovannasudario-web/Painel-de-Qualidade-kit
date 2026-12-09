@@ -300,7 +300,7 @@
 
   <section class="card" id="autoJiraCard">
     <div class="card-head">
-      <div><h2>Cobertura por tarefa do Jira</h2><p class="desc">Critérios de cada tarefa conferidos no sistema · abra a tarefa para ver os ACs</p></div>
+      <div><h2 id="autoJiraTit">Cobertura por tarefa do Jira</h2><p class="desc">Critérios de cada tarefa conferidos no sistema · abra a tarefa para ver os ACs</p></div>
       <div class="seg" role="group" aria-label="Tarefas exibidas" id="autoJiraOnde">
         <button type="button" data-onde="site" aria-pressed="true">Sistema</button>
         <button type="button" data-onde="todas" aria-pressed="false">Todas</button>
@@ -2996,7 +2996,7 @@ function renderJiraCobertura(){
     const validos = acs.filter(x=>x.situacao!=='cancelado');
     const tot = validos.length||1, ok = t.contagem.ok||0, fal = t.contagem.falhou||0;
     const barra = SIT_ORD.filter(k=>k!=='cancelado' && t.contagem[k]).map(k=>`<i style="width:${t.contagem[k]/tot*100}%;background:${SIT[k].c}" title="${SIT[k].l}: ${t.contagem[k]}"></i>`).join('');
-    const statusJira = `<span class="pill ${t.entregue?'p-ok':'p-neu'}">${esc(t.status)}</span>`;
+    const statusJira = t.status ? `<span class="pill ${t.entregue?'p-ok':'p-neu'}">${esc(t.status)}</span>` : '';
     const resumoTxt = t.onde!==ONDE_SITE ? esc(t.onde) : !t.entregue ? 'não entregue' : !acs.length ? 'sem ACs escritos' : `${ok}/${validos.length} ACs atendidos${fal?` · ${fal} não`:''}`;
     const daTarefa = (t.testesDaTarefa||[]).length ? `<div class="ac"><span class="ac-cod">—</span><div class="ac-t"><b>Testes ligados à tarefa (sem critério específico)</b><div class="ac-d">${esc([...new Set(t.testesDaTarefa.map(x=>x.titulo))].join(' · '))}</div></div><div class="ac-dir">${btnRodar(attrsDe({jira:t.chave}),'▶ Rodar')}</div></div>` : '';
     const listaRN = rns.length ? `<details class="rns"><summary>Regras de negócio (${rns.length}) · ${rns.filter(x=>x.situacao==='ok').length} verificadas por teste</summary>${rns.map(linhaCriterio).join('')}</details>` : '';
@@ -3494,6 +3494,8 @@ const primeiraArea = () => ['jira','qase','auto','deploy','layout','tarefas','ma
 function esconderDesligadas(){
   document.querySelectorAll('.nav [data-view]').forEach(b=>{b.hidden=AREA_DESLIGADA(b.dataset.view)});
   /* sem Jira não há histórias: cobertura por épico e histórias sem casos saem da área do Qase */
+  if(SEM_JIRA){const h=document.getElementById('autoJiraTit');if(h)h.textContent='Cobertura por tarefa';
+    document.querySelectorAll('.nav [data-anchor="autoJiraCard"]').forEach(b=>{const l=b.querySelector('.lab');if(l)l.textContent='Por tarefa'})}
   ['covCard','gapCard'].forEach(id=>{const c=document.getElementById(id);if(c)c.hidden=SEM_JIRA;
     document.querySelectorAll(`.nav [data-anchor="${id}"]`).forEach(b=>{if(SEM_JIRA)b.hidden=true})});
   document.querySelectorAll('.nav .nav-sub').forEach(s=>{s.hidden=![...s.children].some(c=>!c.hidden)});

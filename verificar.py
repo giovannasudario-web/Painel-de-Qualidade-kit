@@ -14,6 +14,7 @@ import config as C  # noqa: E402  (carrega o .env)
 sys.stdout.reconfigure(encoding='utf-8')
 SEM_REDE = '--sem-rede' in sys.argv
 pendencias = []
+PROXIMO = ['py atualizar.py']  # o comando do dia a dia, conforme as ferramentas ligadas
 
 
 def linha(estado, texto, resolver=''):
@@ -44,8 +45,9 @@ def main():
     projetos = cfg.get('projetos') or []
     linha('ok' if projetos else 'x', f'painel.config.json · {len(projetos)} projeto(s): {", ".join(p["chave"] for p in projetos)}',
           'rode py iniciar.py --so jira')
-    linha('ok' if os.path.exists(C.ENV) else 'aviso', '.env com os tokens' if os.path.exists(C.ENV) else '.env não existe (os tokens precisam estar no terminal)',
-          'rode py iniciar.py e aceite gravar o .env')
+    if C.usa_jira(cfg) or C.qase_de(cfg):  # só o Jira e o Qase pedem token
+        linha('ok' if os.path.exists(C.ENV) else 'aviso', '.env com os tokens' if os.path.exists(C.ENV) else '.env não existe (os tokens precisam estar no terminal)',
+              'rode py iniciar.py e aceite gravar o .env')
 
     secao('Jira')
     if not C.usa_jira(cfg):
@@ -131,16 +133,21 @@ def main():
 
     secao('Dados e painel')
     fontes = C.ler_json(os.path.join(C.DADOS, 'fontes.json'), {})
-    tem_dados = os.path.exists(os.path.join(C.DADOS, 'data.json'))
-    linha('ok' if tem_dados else 'aviso', f'última coleta do Jira: {fontes.get("jira")}' if tem_dados else 'nenhuma coleta ainda', 'rode py atualizar.py')
+    so_testes = not (C.usa_jira(cfg) or C.qase_de(cfg) or C.usa_git(cfg))
+    PROXIMO[0] = 'rode os testes e depois py atualizar.py --automacao resultados.json' if so_testes else 'py atualizar.py'
+    coletar = ('rode os testes com --reporter=json e depois py atualizar.py --automacao resultados.json' if so_testes
+               else 'rode py atualizar.py')
+    if C.usa_jira(cfg):
+        tem_jira = os.path.exists(os.path.join(C.DADOS, 'data.json'))
+        linha('ok' if tem_jira else 'aviso', f'última coleta do Jira: {fontes.get("jira")}' if tem_jira else 'nenhuma coleta do Jira ainda', 'rode py atualizar.py')
     html = os.path.join(RAIZ, 'painel-qualidade.html')
     cabeca = open(html, encoding='utf-8', errors='ignore').read(3000) if os.path.exists(html) else ''
     if 'name="painel-origem" content="vazio"' in cabeca:
-        linha('aviso', 'o painel-qualidade.html ainda é o painel vazio (sem dados do time)', 'rode py atualizar.py')
+        linha('aviso', 'o painel-qualidade.html ainda é o painel vazio (sem dados do time)', coletar)
     elif 'name="painel-origem" content="exemplo"' in cabeca:
         linha('aviso', 'o painel-qualidade.html montado é o de exemplo (dados fictícios)', 'rode py atualizar.py para montar o painel do seu time')
     else:
-        linha('ok' if os.path.exists(html) else 'aviso', 'painel-qualidade.html montado' if os.path.exists(html) else 'painel ainda não montado', 'rode py atualizar.py')
+        linha('ok' if os.path.exists(html) else 'aviso', 'painel-qualidade.html montado' if os.path.exists(html) else 'painel ainda não montado', coletar)
 
     secao('Testes automatizados')
     auto = [p['chave'] for p in projetos if 'automacao' in p.get('modulos', [])]
@@ -167,7 +174,7 @@ def fim():
     if pendencias:
         print(f'{len(pendencias)} pendência(s). Comece pela primeira:\n  {pendencias[0]}')
         return 1
-    print('Tudo certo. Para atualizar o painel: py atualizar.py')
+    print(f'Tudo certo. Para atualizar o painel: {PROXIMO[0]}')
     return 0
 
 

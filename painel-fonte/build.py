@@ -159,4 +159,4 @@ open(os.path.join(os.path.dirname(SAIDA), 'proxy.js'), 'w', encoding='utf-8').wr
 script = re.findall(r'<script>(.*?)</script>', t, re.S)[-1]
 open(os.path.join(AQUI, 'chk.js'), 'w', encoding='utf-8').write(script)
 print(f'painel montado em {SAIDA} · {len(cfg["projetos"])} projeto(s) · '
-      f'jira {fontes.get("jira", "sem foto")} · qase {fontes.get("qase", "sem foto") if qase_ativo else "desligado"} · git {fontes.get("git", "sem foto")}')
+      f'jira {fontes.get("jira", "sem foto") if C.usa_jira(cfg) else "desligado"} · qase {fontes.get("qase", "sem foto") if qase_ativo else "desligado"} · git {fontes.get("git", "sem foto")}')

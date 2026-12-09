@@ -157,7 +157,9 @@ for k, crits in sorted(por_tarefa.items()):
         alvo = cont_rn if tipo == 'RN' else cont
         alvo[sit] = alvo.get(sit, 0) + 1
     rastreabilidade.append({'chave': k, 'resumo': row[1] if row else k, 'tipo': row[2] if row else '',
-                            'status': row[3] if row else 'fora do Jira', 'entregue': bool(row and row[4] == 'done'),
+                            # sem Jira não há status: a tarefa conta como entregue para os critérios entrarem na conta
+                            'status': row[3] if row else ('' if not C.usa_jira(cfg) else 'fora do Jira'),
+                            'entregue': bool(row and row[4] == 'done') or (not row and not C.usa_jira(cfg)),
                             'onde': ONDE, 'contagem': cont, 'contagemRN': cont_rn,
                             'criterios': criterios, 'testesDaTarefa': da_tarefa})
 
@@ -181,4 +183,4 @@ saida = {
 os.makedirs(C.DADOS, exist_ok=True)
 json.dump(saida, open(os.path.join(C.DADOS, 'auto.json'), 'w', encoding='utf-8'), ensure_ascii=False)
 print(f'auto.json: {cont["total"]} testes ({cont["ok"]} ok, {cont["falhou"]} falharam, {cont["pulado"]} pulados) · '
-      f'{len(rastreabilidade)} tarefas do Jira citadas · perfis: {", ".join(sorted(p for p in projetos_pw if p)) or "nenhum"}')
+      f'{len(rastreabilidade)} tarefas citadas · perfis: {", ".join(sorted(p for p in projetos_pw if p)) or "nenhum"}')

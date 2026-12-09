@@ -191,7 +191,7 @@ def passo_jira(cfg, env):
 
 
 def passo_qase(cfg, env):
-    titulo(2, 'Qase (opcional)', 'Cobertura das histórias por casos de teste, execuções e defeitos.\n'
+    titulo(2, 'Qase', 'Cobertura das histórias por casos de teste, execuções e defeitos.\n'
            'Token: Qase > Workspace settings > API tokens.')
     usa = QUER['qase'] if 'qase' in QUER else sim('O time usa o Qase?', (cfg.get('qase') or {}).get('ativo', True))
     if not usa:
@@ -259,7 +259,7 @@ NOME_AMB = {'develop': 'Desenvolvimento', 'development': 'Desenvolvimento', 'dev
 
 
 def passo_git(cfg, env, repos):
-    titulo(4, 'Git: esteira de deploy (opcional)', 'Mostra em qual ambiente está o código de cada tarefa, pela chave do Jira\n'
+    titulo(4, 'Git: esteira de deploy', 'Mostra em qual ambiente está o código de cada tarefa, pela chave do Jira\n'
            'nos commits e nos nomes de branch. Usa o Git e as credenciais que já estão na sua máquina.')
     usa = QUER['git'] if 'git' in QUER else sim('Ligar a análise de deploy?', any((repos.get(p['chave']) or {}).get('repos') for p in cfg['projetos']))
     if not usa:
@@ -305,7 +305,7 @@ def passo_git(cfg, env, repos):
 
 
 def passo_automacao(cfg, env):
-    titulo(5, 'Testes automatizados (opcional)', 'Lê o relatório JSON do Playwright: blocos de teste, problemas agrupados\n'
+    titulo(5, 'Testes automatizados', 'Lê o relatório JSON do Playwright: blocos de teste, problemas agrupados\n'
            'e cobertura por critério de aceite do Jira.')
     usa = False
     for p in cfg['projetos']:

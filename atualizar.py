@@ -14,12 +14,12 @@ RAIZ = os.path.dirname(os.path.abspath(__file__))
 FONTE = os.path.join(RAIZ, 'painel-fonte')
 sys.path.insert(0, FONTE)
 import config  # noqa: E402,F401  (carrega o .env no ambiente, que os coletores herdam)
-sys.stdout.reconfigure(encoding='utf-8')
+sys.stdout.reconfigure(encoding='utf-8', line_buffering=True)  # cada linha sai na hora, na ordem das etapas
 args = sys.argv[1:]
 
 
 def rodar(script, *extra, ok=(0,)):
-    print(f'\n== {script} {" ".join(extra)}'.rstrip())
+    print(f'\n== {script} {" ".join(extra)}'.rstrip(), flush=True)
     r = subprocess.run([sys.executable, os.path.join(FONTE, script), *extra], env={**os.environ, 'PYTHONUTF8': '1'})
     if r.returncode not in ok:
         sys.exit(f'{script} falhou (codigo {r.returncode}). A mensagem esta acima.')
