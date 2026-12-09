@@ -14,6 +14,13 @@
     "legenda": "O funcionamento é simples. Os coletores buscam os dados de cada fonte e guardam tudo em arquivos na pasta dados. Depois, o build junta esses dados com a configuração do time e gera um único arquivo HTML: o painel."
   },
   {
+    "id": "inicio",
+    "texto": "Ao clonar, o painel começa vazio, sem dado nenhum, e mostra tudo o que ele pode fazer. Cada ferramenta é opcional: o painel ganha uma parte nova a cada uma que você liga, e o próximo comando fica sempre à vista.",
+    "arquivo": "audio/inicio.mp3",
+    "duracao": 12.936,
+    "legenda": "Ao clonar, o painel começa vazio, sem dado nenhum, e mostra tudo o que ele pode fazer. Cada ferramenta é opcional: o painel ganha uma parte nova a cada uma que você liga, e o próximo comando fica sempre à vista."
+  },
+  {
     "id": "config",
     "texto": "Tudo o que é do seu time fica no painel ponto config ponto json: o site do Jira, os projetos, e quais módulos cada projeto liga, como o cartão da sprint, o pair testing, a automação ou o seletor de versões.",
     "arquivo": "audio/config.mp3",
@@ -22,10 +29,10 @@
   },
   {
     "id": "comandos",
-    "texto": "Para começar, o iniciar conduz a configuração em seis passos. Primeiro o Jira e o Qase, com cada token testado na hora. Depois, o fluxo do time: se trabalha com sprints e se faz pair testing. Em seguida, o Git, a automação e a publicação. No fim, o verificar mostra o que falta, e o atualizar coleta tudo e monta o painel.",
+    "texto": "Para começar, o iniciar mostra as quatro ferramentas, e você liga só as que o seu time usa: o Jira, o Qase, os testes ou o Git. Cada acesso é testado na hora. Com o Jira, ele também pergunta do fluxo do time, como as sprints e o pair testing. No fim, o verificar mostra o que falta, e o atualizar coleta tudo e monta o painel.",
     "arquivo": "audio/comandos.mp3",
-    "duracao": 20.352,
-    "legenda": "Para começar, o iniciar conduz a configuração em seis passos. Primeiro o Jira e o Qase, com cada token testado na hora. Depois, o fluxo do time: se trabalha com sprints e se faz pair testing. Em seguida, o Git, a automação e a publicação. No fim, o verificar mostra o que falta, e o atualizar coleta tudo e monta o painel."
+    "duracao": 19.968,
+    "legenda": "Para começar, o iniciar mostra as quatro ferramentas, e você liga só as que o seu time usa: o Jira, o Qase, os testes ou o Git. Cada acesso é testado na hora. Com o Jira, ele também pergunta do fluxo do time, como as sprints e o pair testing. No fim, o verificar mostra o que falta, e o atualizar coleta tudo e monta o painel."
   },
   {
     "id": "visao",
@@ -50,10 +57,10 @@
   },
   {
     "id": "adapta",
-    "texto": "O painel se adapta a cada projeto. Um projeto sem Qase ou sem automação simplesmente não mostra essas áreas. E funciona com o Jira em português ou em inglês.",
+    "texto": "O painel se adapta ao que você ligou. Uma ferramenta desligada simplesmente não aparece, e dá para usar o painel até sem o Jira. Com ele, funciona em português ou em inglês.",
     "arquivo": "audio/adapta.mp3",
-    "duracao": 10.32,
-    "legenda": "O painel se adapta a cada projeto. Um projeto sem Qase ou sem automação simplesmente não mostra essas áreas. E funciona com o Jira em português ou em inglês."
+    "duracao": 10.92,
+    "legenda": "O painel se adapta ao que você ligou. Uma ferramenta desligada simplesmente não aparece, e dá para usar o painel até sem o Jira. Com ele, funciona em português ou em inglês."
   },
   {
     "id": "fechamento",

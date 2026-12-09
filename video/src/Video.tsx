@@ -343,25 +343,25 @@ const Config: React.FC = () => {
 type Saida = { t: string; fala: string; cor?: string };
 const TERMINAL: { cmd: string; fala: string; saida: Saida[] }[] = [
   { cmd: 'py iniciar.py', fala: 'o iniciar', saida: [
-    { t: 'Passo 1 de 6 · Jira       [ok] conectado como Ana Lima', fala: 'Jira' },
-    { t: 'Passo 2 de 6 · Qase       [ok] 3 projetos encontrados', fala: 'Qase' },
-    { t: 'Passo 3 de 6 · Fluxo do time', fala: 'fluxo do time' },
-    { t: '   O time trabalha com sprints? s', fala: 'sprints' },
-    { t: '   O time faz pair testing? s', fala: 'pair testing', cor: C.orange },
-    { t: 'Passos 4 a 6 · Git, automação, publicação', fala: 'Git' },
-    { t: '✓ configuração gravada', fala: 'publicação', cor: C.green }] },
+    { t: 'Primeiro passo · O que você quer ligar', fala: 'quatro ferramentas' },
+    { t: '   Ligar Jira? s     Ligar Qase? s', fala: 'o Jira' },
+    { t: '   Ligar Testes? s   Ligar Git? n', fala: 'os testes' },
+    { t: 'Jira   [ok] conectado como Ana Lima', fala: 'testado' },
+    { t: 'Qase   [ok] 3 projetos encontrados', fala: 'na hora' },
+    { t: 'Fluxo do time · O time faz pair testing? s', fala: 'pair testing', cor: C.orange },
+    { t: '✓ configuração gravada', fala: 'No fim', cor: C.green }] },
   { cmd: 'py verificar.py', fala: 'o verificar', saida: [
-    { t: '[ok] Jira  [ok] Qase  [ok] Git  · 0 pendências', fala: 'mostra o que falta' }] },
+    { t: '[ok] Jira  [ok] Qase  [ok] Testes  · 0 pendências', fala: 'mostra o que falta' }] },
   { cmd: 'py atualizar.py', fala: 'o atualizar', saida: [
     { t: '✓ painel-qualidade.html montado', fala: 'monta o painel', cor: C.green }] },
 ];
 const PASSOS = [
-  { t: 'Jira', d: 'token testado, projetos escolhidos', cor: C.blue, fala: 'Jira' },
-  { t: 'Qase', d: 'projetos ligados ao Jira', cor: C.green, fala: 'Qase' },
+  { t: 'O que ligar', d: 'as quatro são opcionais', cor: C.cyan, fala: 'quatro ferramentas' },
+  { t: 'Jira', d: 'token testado na hora', cor: C.blue, fala: 'o Jira' },
+  { t: 'Qase', d: 'projetos ligados', cor: C.green, fala: 'o Qase' },
   { t: 'Fluxo do time', d: 'sprints e pair testing?', cor: C.orange, fala: 'fluxo do time' },
-  { t: 'Git', d: 'repositórios e ambientes', cor: C.violet, fala: 'Git' },
-  { t: 'Automação', d: 'relatório do Playwright', cor: C.orange, fala: 'automação' },
-  { t: 'Publicação', d: 'login pelo Google', cor: C.cyan, fala: 'publicação' },
+  { t: 'Testes e Git', d: 'se você ligou', cor: C.violet, fala: 'o Git' },
+  { t: 'Publicação', d: 'login pelo Google, opcional', cor: C.cyan, fala: 'No fim' },
 ];
 
 const Comandos: React.FC = () => {
@@ -430,6 +430,26 @@ const Visao: React.FC = () => {
   );
 };
 
+const Inicio: React.FC = () => {
+  const c = cena('inicio');
+  const r = RG.inicio;
+  const area = (x: Regiao, folga = 24): Regiao => [x[0] - folga, x[1] - folga, x[2] + folga * 2, x[3] + folga * 2];
+  return comFala(c,
+    <Janela url="painel-qualidade.html" chip="Tela inicial · tudo opcional">
+      <Tela
+        img="inicio-full.png"
+        inicio={[r.hero[0] - 40, 40, r.hero[2] + 80, 720]}
+        passos={[{ em: em(c, 'Cada ferramenta') - 0.5, r: area(r.cartoes), dur: 1.4 }, { em: em(c, 'próximo comando') - 0.5, r: area(r.passos, 60), dur: 1.3 }]}
+        destaques={[
+          { em: em(c, 'mostra tudo'), ate: em(c, 'Cada ferramenta') - 0.5, r: r.arte, cor: C.cyan },
+          { em: em(c, 'parte nova'), ate: em(c, 'próximo comando') - 0.5, r: r.cartoes, cor: C.green },
+          { em: em(c, 'à vista'), ate: c.duracao + 0.7, r: r.passos, cor: C.blue },
+        ]}
+      />
+    </Janela>,
+  );
+};
+
 const QaseC: React.FC = () => {
   const c = cena('qase');
   const q = RG.qase;
@@ -488,7 +508,7 @@ const Adapta: React.FC = () => {
     tl.from('.t-eye, .t-txt', { y: 20, opacity: 0, duration: 0.6, stagger: 0.1 }, 0.1);
     tl.from('.mini-0', { x: -80, opacity: 0, duration: 0.7, ease: 'power3.out' }, 0.4);
     tl.from('.mini-1', { x: 80, opacity: 0, duration: 0.7, ease: 'power3.out' }, 0.7);
-    tl.fromTo('.menu-dest', { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(2)' }, LEAD + em(c, 'sem Qase'));
+    tl.fromTo('.menu-dest', { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(2)' }, LEAD + em(c, 'desligada'));
     tl.from('.idioma', { y: 40, opacity: 0, duration: 0.6, stagger: 0.25, ease: 'back.out(1.8)' }, LEAD + em(c, 'português'));
   });
   const idiomas = [['Epic', 'Épico'], ['Story', 'História'], ['Sub-task', 'Subtarefa']];
@@ -551,7 +571,7 @@ const Fechamento: React.FC = () => {
 
 export const Video: React.FC = () => {
   const ordem: [string, React.FC][] = [
-    ['abertura', Abertura], ['ideia', Ideia], ['config', Config], ['comandos', Comandos],
+    ['abertura', Abertura], ['ideia', Ideia], ['inicio', Inicio], ['config', Config], ['comandos', Comandos],
     ['visao', Visao], ['qase', QaseC], ['automacao', Automacao], ['adapta', Adapta], ['fechamento', Fechamento],
   ];
   return (

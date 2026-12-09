@@ -40,6 +40,8 @@ Tudo o que é de um time fica em três arquivos de configuração, que o QA pree
   - `atualizar.py` coleta e monta.
   - `publicar.py` publica na Vercel.
   - Antes da configuração e da primeira coleta, o painel abre vazio, com o passo a passo e o próximo comando.
+- **Tudo opcional, o Jira inclusive:** o `iniciar.py` começa pela escolha das ferramentas e segue só os passos do que a pessoa ligar. O painel mostra só as áreas das ferramentas ligadas e funciona até sem o Jira.
+- **Tela inicial:** antes dos dados, o painel mostra uma arte com o painel e as quatro ferramentas, o estado de cada uma, o que acrescenta, do que precisa e o próximo comando.
 - **Skills do Claude Code** (`skills/`): escrita de tarefas do Jira, code review e descrição de PR, com instaladores.
 
 ## O que falta

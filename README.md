@@ -8,9 +8,9 @@ Tudo o que é do seu time fica em três arquivos JSON na raiz do kit. O código 
 
 <!-- PLAYER: o vídeo enviado pelo editor do GitHub (arrastar o .mp4 aqui) aparece com player nesta linha. -->
 
-[![Prévia do vídeo: abertura, diagrama de como funciona e a Visão geral do painel. Clique para assistir ao vídeo completo.](docs/video-previa.gif)](https://github.com/giovannasudario-web/Painel-de-Qualidade-kit/releases/download/v1.0.0/kit-painel-qualidade.mp4)
+[![Prévia do vídeo: abertura, diagrama de como funciona e a Visão geral do painel. Clique para assistir ao vídeo completo.](docs/video-previa.gif)](https://github.com/giovannasudario-web/Painel-de-Qualidade-kit/releases/latest/download/kit-painel-qualidade.mp4)
 
-**[▶ Assistir ao vídeo completo, com narração (2min03)](https://github.com/giovannasudario-web/Painel-de-Qualidade-kit/releases/download/v1.0.0/kit-painel-qualidade.mp4)**
+**[▶ Assistir ao vídeo completo, com narração (2min17)](https://github.com/giovannasudario-web/Painel-de-Qualidade-kit/releases/latest/download/kit-painel-qualidade.mp4)**
 
 ## Primeiros passos: ligue o painel às ferramentas do seu time
 
@@ -248,5 +248,5 @@ py painel-fonte/build.py --exemplo   # painel com esses dados (datas trazidas pa
 
 ## Versões e licença
 
-- **Versões:** cada versão estável vira uma Release no GitHub, com o que mudou descrito no [CHANGELOG.md](CHANGELOG.md). Para usar uma versão testada, baixe a última Release ou rode `git checkout v1.0.0`.
+- **Versões:** cada versão estável vira uma Release no GitHub, com o que mudou descrito no [CHANGELOG.md](CHANGELOG.md). Para usar uma versão testada, baixe a última Release ou rode `git checkout` com a etiqueta dela (ex.: `git checkout v1.1.0`).
 - **Licença [MIT](LICENSE):** você pode usar, copiar, modificar e distribuir o kit, inclusive em uso comercial, desde que mantenha o aviso de autoria. O kit é oferecido sem garantia.

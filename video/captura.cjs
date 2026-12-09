@@ -49,6 +49,18 @@ async function caixa(page, sel) {
   await abrir('loja/deploy');
   await page.screenshot({ path: path.join(pub, 'deploy.png') });
 
+  // Tela inicial (painel vazio) num estado misto: Jira com dados, Qase ligado, testes e Git opcionais.
+  const { execFileSync } = require('child_process');
+  const inicio = path.join(pub, 'inicio.html');
+  execFileSync(process.platform === 'win32' ? 'py' : 'python3', ['-X', 'utf8', '-c',
+    'import sys; sys.path.insert(0, sys.argv[1]); import config as C, vazio; ' +
+    'e = {"titulo": "Painel de Qualidade", "organizacao": "Time Portal", "configurado": True, "projetos": [("Portal", "ABC")], ' +
+    '"fontes": {"jira": "dados", "qase": "ligado", "automacao": "livre", "git": "livre"}}; ' +
+    'open(sys.argv[2], "w", encoding="utf-8").write(vazio.pagina(C, e))', path.resolve(__dirname, '../painel-fonte'), inicio]);
+  await page.goto('file:///' + inicio.split(path.sep).join('/')); await page.waitForTimeout(1200);
+  await page.screenshot({ path: path.join(pub, 'inicio-full.png'), fullPage: true });
+  R.inicio = { hero: await caixa(page, '.hero'), arte: await caixa(page, '.arte'), cartoes: await caixa(page, '.grade'), passos: await caixa(page, '.faixa-passos') };
+
   await abrir('app/jira');
   await page.screenshot({ path: path.join(pub, 'app.png') });
   R.app = { menu: await caixa(page, '.side'), versao: await caixa(page, '#verSeg'), projetos: await caixa(page, '.seg[aria-label="Projeto"]') };
