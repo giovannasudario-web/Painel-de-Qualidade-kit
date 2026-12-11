@@ -118,6 +118,9 @@ def pagina(C, estado=None):
            'só os testes, ou juntar o que fizer sentido. Cada uma acrescenta uma parte do painel.'
            if not configurado else
            'Falta trazer os dados das ferramentas que você ligou. As que ficaram de fora continuam disponíveis: ligue quando quiser.')
+    # fora do f-string: f-string dentro de f-string só é seguro a partir do Python 3.12
+    bloco_projetos = ('<h2>Projetos configurados</h2><p class="h2sub">O painel vai mostrar estes projetos.</p><div>'
+                      + projetos + '</div><br>') if projetos else ''
     return f'''<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="painel-origem" content="vazio">
@@ -194,7 +197,7 @@ code{{font:12.5px/1.4 Consolas,Menlo,monospace;background:var(--soft);border:1px
 <h2>Três comandos, na pasta do repositório</h2>
 <p class="h2sub">{"Comece pelo primeiro." if not configurado else "Você já configurou: falta trazer os dados."}</p>
 <ol class="faixa-passos">{faixa}</ol>
-{f'<h2>Projetos configurados</h2><p class="h2sub">O painel vai mostrar estes projetos.</p><div>{projetos}</div><br>' if projetos else ''}
+{bloco_projetos}
 <p class="nota">Este painel é um arquivo local: abra o <code>painel-qualidade.html</code> no navegador depois de cada <code>py atualizar.py</code>. O passo a passo completo, com onde pegar cada token, está no README.</p>
 </main></body></html>
 '''
