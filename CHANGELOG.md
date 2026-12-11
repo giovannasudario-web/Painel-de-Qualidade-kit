@@ -1,5 +1,14 @@
 # Versões
 
+## v1.1.1 · 11/12/2026
+
+Correções achadas num teste do zero, como usuário novo.
+
+- A tela inicial funciona no Python 3.10 e 3.11, como o README promete (antes usava um recurso do 3.12).
+- Token do Qase recusado: o `iniciar.py` avisa e oferece digitar de novo, como já fazia no Jira.
+- Sem `.env`, o aviso cita só as variáveis das ferramentas ligadas; cancelar depois de gravar a configuração não diz mais que nada foi gravado.
+- O painel abre na primeira área com dados: um Qase ligado e ainda sem coleta não esconde os testes que já chegaram.
+
 ## v1.1.0 · 09/12/2026
 
 Quem clona recebe o painel vazio e liga só as ferramentas que o time usa.

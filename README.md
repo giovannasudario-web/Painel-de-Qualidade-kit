@@ -246,6 +246,10 @@ py exemplo/gerar_exemplo.py          # dois projetos fictícios, Jira em inglês
 py painel-fonte/build.py --exemplo   # painel com esses dados (datas trazidas para hoje)
 ```
 
+## Dúvidas e sugestões
+
+Pergunte ou sugira na aba [Discussions](https://github.com/giovannasudario-web/Painel-de-Qualidade-kit/discussions) do repositório. Encontrou um erro? Abra uma [Issue](https://github.com/giovannasudario-web/Painel-de-Qualidade-kit/issues) com o comando que rodou e a mensagem que apareceu (sem tokens).
+
 ## Versões e licença
 
 - **Versões:** cada versão estável vira uma Release no GitHub, com o que mudou descrito no [CHANGELOG.md](CHANGELOG.md). Para usar uma versão testada, baixe a última Release ou rode `git checkout` com a etiqueta dela (ex.: `git checkout v1.1.0`).
