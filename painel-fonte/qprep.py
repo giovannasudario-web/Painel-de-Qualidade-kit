@@ -41,7 +41,8 @@ for chave in C.qase_de(cfg):
         l = last.get(c['id'], ('', '', 0))
         cases.append([c['id'], k, c['title'], c['suite_id'], topo(c['suite_id']), c['priority'], c['severity'],
                       l[0], l[1], l[2], cnt[c['id']], (c.get('created') or '')[:10]])
-    print(f'{chave}: {len(cases)} casos · {sem_chave} sem chave do Jira no titulo · {fora} com chave que nao esta no Jira')
+    print(f'{chave}: {len(cases)} casos' + (f' · {sem_chave} sem chave do Jira no titulo · {fora} com chave que nao esta no Jira'
+                                             if C.usa_jira(cfg) else ''))
     s = lambda r, k: (r.get('stats') or {}).get(k, 0)
     runs = [[r['id'], r['title'], r['status_text'], (r.get('start_time') or '')[:10], (r.get('end_time') or '')[:10],
              s(r, 'total'), s(r, 'passed'), s(r, 'failed'), s(r, 'blocked'), s(r, 'skipped'), s(r, 'retest'), s(r, 'untested')] for r in D['run']]

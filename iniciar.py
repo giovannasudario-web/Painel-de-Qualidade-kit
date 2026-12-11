@@ -367,7 +367,7 @@ def main():
     if so and so not in SECOES:
         sys.exit(f'--so aceita: {", ".join(SECOES)}')
     print('\n Painel de Qualidade · configuração guiada')
-    print(' Você vai ligar o painel ao seu Jira e, se quiser, ao Qase, ao Git e aos testes automatizados.')
+    print(' Você vai escolher o que ligar ao painel: o seu Jira, o seu Qase, os seus testes e o seu Git. Tudo é opcional.')
     cfg = C.ler_json(CONFIG, {}) if os.path.exists(CONFIG) else {}
     if cfg and not so and not sim('\nJá existe uma configuração. Revisar passo a passo (os valores atuais viram sugestão)?', True):
         print('Nada mudou. Para refazer só uma parte: py iniciar.py --so <jira|qase|fluxo|git|automacao|publicacao>')
