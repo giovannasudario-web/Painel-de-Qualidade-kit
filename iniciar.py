@@ -25,6 +25,7 @@ SECOES = ['fontes', 'jira', 'projetos', 'qase', 'fluxo', 'git', 'automacao', 'pu
 PLANO = list(SECOES)   # os passos desta execução, montados depois da escolha das ferramentas
 ETAPA = ['']          # passo atual, para o título dizer "Passo X de Y"
 QUER = {}             # ferramentas escolhidas no primeiro passo
+GRAVADO = [False]     # a configuração já foi para o disco (cancelar depois disso não desfaz nada)
 sys.stdout.reconfigure(encoding='utf-8')
 ARGS = sys.argv[1:]
 SEM_REDE = '--sem-rede' in ARGS
@@ -201,19 +202,27 @@ def passo_qase(cfg, env):
         info('Qase desligado: a área some do menu')
         return
     cfg['qase'] = {'ativo': True}
-    env['QT'] = segredo('Token de API do Qase', env.get('QT', ''))
     codigos = {}
-    if SEM_REDE:
-        info('sem testar o acesso (--sem-rede)')
-    else:
+    while True:  # como no Jira: token recusado, a pessoa tenta de novo ou segue sabendo
+        env['QT'] = segredo('Token de API do Qase', env.get('QT', ''))
+        if SEM_REDE:
+            info('sem testar o acesso (--sem-rede)')
+            break
         try:
             r = http_json('https://api.qase.io/v1/project?limit=100', {'Token': env['QT']})
             codigos = {p['code']: p['title'] for p in r['result']['entities']}
             ok(f'conectado: {len(codigos)} projeto(s) no Qase')
             for c, t in codigos.items():
                 print(f'    {c:12} {t}')
+            break
+        except urllib.error.HTTPError as e:
+            falha(f'o Qase respondeu {e.code}: ' + ('token errado ou sem acesso' if e.code in (401, 403) else 'tente de novo mais tarde'))
         except Exception as e:
-            falha(f'o Qase recusou o token ou está fora do ar ({e})')
+            falha(f'não consegui falar com o Qase: {e}')
+        if not sim('Digitar o token de novo?', True):
+            info('segue com este token; dá para trocar depois com py iniciar.py --so qase')
+            break
+        env['QT'] = ''
     print('\n  Para cada projeto, o código do projeto no Qase (vazio = esse projeto não usa Qase).')
     if C.usa_jira(cfg):
         print('  Os casos se ligam às histórias pela chave do Jira no começo do título: "[ABC-12] Login ...".')
@@ -349,7 +358,8 @@ def gravar_env(env):
         open(C.ENV, 'w', encoding='utf-8').write('\n'.join(corpo) + '\n')
         ok('.env gravado')
     else:
-        print('  Sem .env: defina JIRA_EMAIL, JIRA_TOKEN e QT no terminal antes de rodar o atualizar.py.')
+        nomes = ' e '.join(k for k in ('JIRA_EMAIL', 'JIRA_TOKEN', 'QT') if env.get(k))
+        print(f'  Sem .env: defina {nomes} no terminal antes de rodar o atualizar.py.')
 
 
 def main():
@@ -414,6 +424,7 @@ def main():
     json.dump(regras, open(REGRAS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     os.makedirs(os.path.join(RAIZ, 'dados'), exist_ok=True)
 
+    GRAVADO[0] = True
     print(f'\n{"=" * 64}\n Pronto: painel.config.json, repos.json e regras.json gravados.\n{"=" * 64}')
     print(' Próximos passos:')
     print('   py verificar.py     confere cada fonte e diz o que falta')
@@ -427,5 +438,8 @@ if __name__ == '__main__':
     try:
         sys.exit(main())
     except (KeyboardInterrupt, EOFError):
+        if GRAVADO[0]:
+            print('\nA configuração já está gravada; só a primeira coleta não rodou. Quando quiser: py atualizar.py')
+            sys.exit(0)
         print('\nCancelado. Nada foi gravado nesta etapa.')
         sys.exit(1)

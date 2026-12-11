@@ -3490,7 +3490,12 @@ const AREA_DESLIGADA = v => ({jira:SEM_JIRA, itens:SEM_JIRA, fluxo:SEM_JIRA,
   depara:!CFG.areas?.depara, qase:CFG.qase?.ativo===false||!PROJ[S.proj]?.qase, auto:!mod('automacao'), layout:!mod('layout'),
   deploy:!(GIT[S.proj]?.ambientes||[]).length})[v]||false;
 /* Primeira área com algo para mostrar no projeto atual: é para lá que vai quem abre uma área desligada. */
-const primeiraArea = () => ['jira','qase','auto','deploy','layout','tarefas','manual','codereview'].find(a=>!AREA_DESLIGADA(a))||'jira';
+const primeiraArea = () => {
+  const ordem=['jira','qase','auto','deploy','layout','tarefas','manual','codereview'].filter(a=>!AREA_DESLIGADA(a));
+  /* abre onde há dado: um Qase ligado mas ainda sem coleta não deve esconder os testes que já chegaram */
+  const comDado=a=>a!=='qase'||!!(Q[S.proj]?.cases.length||Q[S.proj]?.runs.length);
+  return ordem.find(comDado)||ordem[0]||'jira';
+};
 function esconderDesligadas(){
   document.querySelectorAll('.nav [data-view]').forEach(b=>{b.hidden=AREA_DESLIGADA(b.dataset.view)});
   /* sem Jira não há histórias: cobertura por épico e histórias sem casos saem da área do Qase */
