@@ -1,5 +1,10 @@
 # Versões
 
+## v1.1.2 · 11/12/2026
+
+- A abertura do `iniciar.py` deixa claro que tudo é opcional (antes sugeria que o Jira era obrigatório).
+- A coleta do Qase só fala de chaves do Jira quando o Jira está ligado.
+
 ## v1.1.1 · 11/12/2026
 
 Correções achadas num teste do zero, como usuário novo.
